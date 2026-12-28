@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>큐브 학습기</title>
+<meta name="app-version" content="2026-12-28 16:51">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#ffd21f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="큐브 학습기">
+<meta name="claude:search" content="3×3 큐브를 단계별로 배우는 한국어 학습기. 초보 7단계와 CFOP(크로스·F2L·OLL·PLL) 두 갈래가 있고, 3D 큐브가 화살표와 함께 한 동작씩 움직인다. 실물 큐브로 같은 모양 만들기, 크로스 문제 내기, 섞기와 타이머 기록이 있다. 노란색과 파란색 바탕의 루빅스 큐브 연습 앱.">
+<style>
+:root{color-scheme:light;--ink:#14161b;--paper:#fff;--line:#d5d7dc;--soft:#f3f3f1;--hot:#e4006d;--field:#ffd21f;--on:#14161b;--glass:rgba(255,255,255,.55)}
+body.c{--field:#0b47b8;--on:#fff;--glass:rgba(255,255,255,.16)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+h1{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+h2{font-size:clamp(23px,3vw,32px);font-weight:900;letter-spacing:-.03em;line-height:1.2}
+h3{font-size:18px;font-weight:800;margin:28px 0 10px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;border-radius:10px;min-height:44px;padding:8px 14px;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.field{background:var(--field);color:var(--on)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,3vw)}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding-block:14px 8px}
+.seg{display:flex;gap:4px;background:var(--glass);border-radius:13px;padding:4px}
+.seg button{min-height:40px;white-space:nowrap}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+body.c .seg [aria-pressed=true]{background:#fff;color:var(--ink)}
+#view{margin-left:auto}
+#steps{display:flex;gap:6px;overflow-x:auto;padding-block:6px 4px;scrollbar-width:none}
+#steps button{flex:none;text-align:left;line-height:1.25;border-bottom:4px solid transparent;border-radius:8px 8px 0 0;opacity:.72;padding-inline:10px}
+#steps button small{display:block;font-weight:600;font-size:13px}
+#exs{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-block:8px 10px;scrollbar-width:none}
+#exs b{flex:none;font-size:14px;margin-left:8px}#exs b:first-child{margin-left:2px}
+#exs button{flex:none;min-width:44px;padding:6px 8px;background:var(--glass);font-size:16px}#exs [aria-current=true]{background:#fff;color:var(--ink)}
+#steps [aria-current=true]{opacity:1;border-color:var(--hot);background:var(--glass)}
+body.c #steps [aria-current=true]{border-color:#fff}
+.deck{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 32px;padding-bottom:26px}
+.cv{position:relative}
+canvas{display:block;width:100%;height:clamp(250px,40vh,330px);touch-action:none;cursor:grab}
+.views{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;pointer-events:none}.views button{pointer-events:auto}
+.views button,.foot button,.foot a{background:var(--glass);font-size:14px;color:inherit}
+.where{font-weight:700;font-size:15px}
+.tip{margin-top:6px;max-width:36em}
+.mode{margin-top:12px;width:fit-content;max-width:100%}
+.mode button{white-space:normal;line-height:1.25;font-size:15px}
+.hold{margin-top:8px;font-size:15px;font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;background:var(--glass);border-radius:13px;padding:4px;width:fit-content;max-width:100%}
+.tabs button{display:flex;gap:6px;align-items:center;padding:6px 12px;line-height:1.25;font-size:15px}
+.tabs [aria-pressed=true]{background:#fff;color:var(--ink)}
+.sw{display:flex;gap:2px}.sw i{width:14px;height:14px;border-radius:4px;border:1.5px solid #14161b}
+.pc{position:absolute;top:0;left:0;pointer-events:none}.pc:not([hidden])~.views{flex-direction:column;align-items:flex-start;gap:6px;right:auto}.pc svg{display:block;width:100%;height:auto}
+.bk{position:absolute;top:0;right:0;font-size:13px;font-weight:700;width:28%;min-width:92px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:12px;max-height:228px;overflow-y:auto;padding:3px}
+.chips>span{display:flex;flex-wrap:wrap;gap:4px;background:var(--glass);border-radius:12px;padding:4px}
+.chip{background:#fff;color:var(--ink);padding:4px 8px;min-width:46px;display:grid;justify-items:center;align-content:center;font-size:13px;line-height:1.2}
+.chip b{font-size:20px;font-weight:800;line-height:1.3}
+.chip svg{width:42px;height:42px;display:block}
+.chip.done{opacity:.5}
+.chip.now{background:var(--hot);color:#fff}
+.chip.now svg{--cell:rgba(255,255,255,.35);--hit:#fff;--ar:var(--hot)}
+.next{margin-top:10px;font-size:20px;font-weight:800;min-height:1.6em}
+.ctl{display:grid;grid-template-columns:auto auto 1fr 1.5fr;gap:6px;margin-top:8px}
+.ctl button{background:var(--glass);min-height:54px}
+.ctl .go{background:var(--ink);color:#fff;font-size:18px}
+body.c .ctl .go{background:#fff;color:var(--ink)}
+.ctl button:disabled{opacity:.4;cursor:default}
+.opts,.foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;font-size:14px}
+.opts label{display:flex;gap:6px;align-items:center;min-height:44px}
+select{font-size:16px;min-height:40px;border:0;border-radius:9px;padding:4px 8px;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--hot)}
+.foot a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;font-weight:700;text-decoration:none}
+.foot .on{background:#fff;color:var(--ink)}
+.foot .nx{margin-left:auto}.foot .nx~.nx{margin-left:0}
+#lesson{padding-block:28px 60px}
+.intro{display:grid;gap:18px;align-items:center}
+.about p{max-width:40em;margin-top:8px}
+.intro .goal{width:150px}.intro .goal p{font-size:14px;font-weight:700;text-align:center;margin:0}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.case{position:relative;background:var(--soft);display:grid;grid-template-rows:auto 1fr;gap:6px;padding:12px 10px;text-align:center;line-height:1.3;font-size:15px;border:3px solid transparent;align-content:start}
+.case svg{width:104px;height:104px;margin:0 auto;display:block}
+.case[aria-current=true]{border-color:var(--ink);background:#fff}
+.case .ok{position:absolute;top:8px;right:8px;width:26px;height:26px;background:var(--hot);border-radius:50%;padding:5px}
+.case i{font-style:normal;white-space:nowrap}
+.note{margin:-4px 0 12px;max-width:40em}
+.lv{margin-top:48px;padding-top:18px;border-top:4px solid var(--ink)}.lv+.note{margin:6px 0 0}
+.box .note{margin:0}
+h3 a{font-size:14px;font-weight:700;color:var(--ink);margin-left:8px}
+.box{background:var(--soft);border-radius:14px;padding:18px;margin-top:22px}
+.box h3{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.row button{background:#fff;border:2px solid var(--ink)}
+.row [aria-current=true]{background:var(--ink);color:#fff}
+.row .opts{margin:0}
+.row .go{background:var(--ink);color:#fff}
+.row select{border:2px solid var(--ink)}
+.syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:12px}
+.sym{background:var(--soft);border-radius:14px;padding:12px;display:grid;grid-template-columns:124px 1fr;gap:0 12px;align-items:center}
+.sym svg{width:124px;height:124px;display:block}
+.sym h4{margin:0;font-size:17px;font-weight:800;line-height:1.3}.sym h4 b{display:block;font-size:38px;line-height:1.05;letter-spacing:-.02em}
+.sym p{font-size:14px;line-height:1.45}.sym .say{font-weight:700}
+.sym .turns{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.sym .turns button{background:#fff;font-size:18px;font-weight:800;padding:6px}.sym .turns [aria-pressed=true]{background:var(--hot);color:#fff}
+.sym .al{font-size:20px;font-weight:800;margin:2px 0}.hand .say{min-height:1.45em}.hand .turns button{grid-column:1/-1;font-size:16px;font-weight:700}
+.marks{display:grid;grid-template-columns:max-content 1fr;gap:10px 18px;margin:0;align-items:baseline}.marks dt{font-size:20px;font-weight:800}.marks dd{margin:0}
+#syms{padding-block:28px 60px}#deckA{padding-top:8px}
+.ver{margin-top:6px;font-size:13px}
+/* 영상 창: 화면 위에 붙어 있어서, 아래로 내려 큐브를 돌리면서도 보인다 */
+#vid{position:sticky;top:0;z-index:9;background:var(--ink);color:#fff;display:grid;grid-template-columns:minmax(0,1fr)}
+#vid .fr{width:min(100%,max(38vh,200px)*16/9);aspect-ratio:16/9;margin:0 auto;display:grid;place-items:center;text-align:center}
+#vid iframe{display:block;width:100%;height:100%;border:0}
+#vid .bar{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:4px max(16px,3vw)}#vid .bar b{flex:1 1 auto;font-size:15px}
+#vid .bar a,#vid .bar button,#inst button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+#inst{background:var(--ink);color:#fff}#inst .wrap{display:flex;gap:6px 10px;align-items:center;padding-block:6px;font-size:14px;line-height:1.4}#inst p{flex:1 1 auto}#inst button{flex:none}#inst [data-inst]{background:#fff;color:var(--ink)}
+@media(min-width:800px){#vid{grid-template-columns:auto minmax(0,1fr);padding-left:max(3vw,calc((100% - 1180px)/2 + 3vw))}#vid .fr{width:calc(max(38vh,200px)*16/9);max-width:62vw}#vid .bar{align-content:center}#vid .bar b{flex:1 1 100%}}
+.src{margin-top:34px;font-size:14px}.src a{color:inherit}
+#pad{display:block;width:100%;background:var(--ink);color:#fff;border-radius:18px;padding:22px 12px;margin-top:26px}
+#pad b{display:block;font-size:clamp(58px,13vw,120px);line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#pad span{font-size:18px}
+#pad.run{background:var(--hot)}
+.laps{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:700;margin-top:10px;font-variant-numeric:tabular-nums}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 20px;margin-top:22px}
+.nums div{border-top:3px solid var(--ink);padding-top:6px;font-size:14px}
+.nums b{display:block;font-size:30px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+#stars{display:flex;flex-wrap:wrap;gap:4px;margin-top:16px}
+#stars svg{width:30px;height:30px}
+#recs{list-style:none;padding:0;margin:14px 0 70px}
+#recs li{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;border-top:1px solid var(--line);padding:4px 0;font-variant-numeric:tabular-nums}
+#recs b{font-size:19px;min-width:4.6em}
+#recs small{flex:1 1 10em;font-size:14px}
+#recs button{font-weight:600;font-size:14px;text-decoration:underline}
+@media(min-width:800px){
+  .deck{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center}
+  canvas{height:clamp(340px,56vh,520px)}
+  .intro{grid-template-columns:150px 1fr}
+}
+@media(max-width:799px){
+  .info{display:contents}.deck{gap:0}.where{display:none}.deck h2{order:1}.tabs{order:1;margin-top:6px}.tip{order:2;margin-top:2px}.hold{order:2;margin-top:4px}.cv{order:3}.next{order:4;margin-top:6px}.ctl{order:5;margin-top:4px}.mode{order:6}.chips{order:7}.opts{order:8}.foot{order:9}
+}
+@media(max-width:560px){
+  header .wrap{gap:6px 8px;padding-block:10px 4px}h1{font-size:20px;flex:1}#view{margin-left:0;flex:1 1 100%}#deckB{padding-top:10px}.seg button{flex:1 1 auto;padding-inline:9px}
+  canvas{height:clamp(232px,38vh,318px)}.mode{width:100%}.tabs button{padding:6px 10px}#view button{font-size:15px;padding-inline:6px}
+  .ctl{grid-template-columns:1fr 1fr 1fr 1.7fr}.ctl button{padding-inline:4px}
+  .cases{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+}
+</style>
+</head>
+<body>
+<aside id="inst" aria-label="앱으로 설치" hidden><div class="wrap"><p></p><button data-inst hidden>앱으로 설치</button><button data-instx>닫기</button></div></aside>
+<section id="vid" aria-label="강의 영상" hidden><div class="fr"></div><div class="bar"><b role="status"></b><a target="_blank" rel="noopener">유튜브로 열기</a><button data-vx>닫기</button></div></section>
+<div class="field">
+  <header><div class="wrap">
+    <h1>큐브 학습기</h1>
+    <div class="seg" id="track" role="group" aria-label="배우는 과정"><button data-k="b">초보 7단계</button><button data-k="c">CFOP</button></div>
+    <div class="seg" id="view" role="group" aria-label="화면"><button data-k="learn">배우기</button><button data-k="solve">한 판 맞추기</button><button data-k="sym">전체 기호</button></div>
+  </div></header>
+  <div class="wrap"><nav id="steps" aria-label="단계"></nav><nav id="exs" aria-label="영상 예제 고르기" hidden></nav><div id="deckA"></div><div id="deckB" hidden></div></div>
+</div>
+<main class="wrap">
+  <section id="lesson"></section>
+  <section id="syms" hidden></section>
+  <section id="solve" hidden>
+    <button id="pad"><b id="clock">0.00</b><span id="padmsg">누르면 시작</span></button>
+    <div class="laps" id="laps"></div>
+    <div class="row"><button id="newscr" class="go">새로 섞기</button><label class="opts" id="lapbox"><input type="checkbox" id="lapon"> 단계마다 눌러 구간 재기 (크로스, F2L, OLL, PLL)</label><label class="opts"><input type="checkbox" id="hideclock"> 맞추는 동안 시간 가리기</label></div>
+    <div id="stars" aria-label="오늘 맞춘 횟수"></div>
+    <div class="nums" id="nums"></div>
+    <ul id="recs"></ul>
+  </section>
+</main>
+<script id="engine">
+/* 1) 큐브 엔진 — 스티커 54장의 자리바꿈으로 계산. 좌표: x=오른쪽, y=위, z=앞.
+   잡는 법은 앱 전체가 하나: 노란색 위, 초록색 앞 (흰색 아래 · 주황 오른쪽 · 빨강 왼쪽 · 파랑 뒤) */
+const Cube = (() => {
+  const NORM = { U:[0,1,0], R:[1,0,0], F:[0,0,1], D:[0,-1,0], L:[-1,0,0], B:[0,0,-1] };
+  const FACE = Object.keys(NORM);
+  const S = [];                                   // S[i] = {f:면, p:조각 좌표, n:스티커 방향}
+  for (const f of FACE) { const n = NORM[f], ax = n.findIndex(v => v);
+    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const p = [a, a, a]; p[ax] = n[ax]; p[(ax + 1) % 3] = a; p[(ax + 2) % 3] = b; S.push({ f, p, n }); } }
+  const key = (p, n) => p.join() + '|' + n.join();
+  const IDX = new Map(S.map((s, i) => [key(s.p, s.n), i]));
+  const rot = (v, ax, q) => { let r = v; for (let k = ((q % 4) + 4) % 4; k > 0; k--) { const o = r.slice(), b = (ax + 1) % 3, c = (ax + 2) % 3; o[b] = -r[c] || 0; o[c] = r[b]; r = o; } return r; };
+  // 기호 → [축, 방향, 도는 층]. 시계 방향은 그 면을 바깥에서 봤을 때 기준
+  const DEF = { R:[0,1,[1]], L:[0,-1,[-1]], M:[0,-1,[0]], r:[0,1,[0,1]], l:[0,-1,[-1,0]], x:[0,1,[-1,0,1]],
+    U:[1,1,[1]], D:[1,-1,[-1]], E:[1,-1,[0]], u:[1,1,[0,1]], d:[1,-1,[-1,0]], y:[1,1,[-1,0,1]],
+    F:[2,1,[1]], B:[2,-1,[-1]], S:[2,1,[0]], f:[2,1,[0,1]], b:[2,-1,[-1,0]], z:[2,1,[-1,0,1]] };
+  const mk = (m, a) => ({ m, a, t: m + (a === -1 ? "'" : Math.abs(a) === 2 ? '2' : ''), ax: DEF[m][0], ly: DEF[m][2], q: -DEF[m][1] * a });
+  function parse(str) { let g = 0; const out = [];
+    for (const [, par, m, two, pr] of String(str).replace(/[’‘`]/g, "'").matchAll(/([()])|([URFDLBMESurfdlbxyz])(2?)('?)/g)) {
+      if (par) { g++; continue; } out.push({ ...mk(m, two ? 2 : pr ? -1 : 1), g }); }
+    return out; }
+  const list = a => typeof a === 'string' ? parse(a) : a;
+  const inv = a => list(a).slice().reverse().map(m => ({ ...mk(m.m, m.a === 2 ? 2 : -m.a), g: m.g }));
+  const text = a => a.map(m => m.t).join(' ');
+  // 이웃한 같은 면 돌리기를 합친다 (U U' → 없음, U U → U2)
+  function tidy(a) { const o = []; for (const m of list(a)) { const p = o[o.length - 1];
+      if (p && p.m === m.m) { let k = ((p.a + m.a) % 4 + 4) % 4; o.pop(); if (k) o.push({ ...mk(m.m, k === 3 ? -1 : k), g: m.g }); } else o.push(m); } return o; }
+  const PERM = {};
+  const perm = m => PERM[m.t] || (PERM[m.t] = S.map((s, i) => m.ly.includes(s.p[m.ax]) ? IDX.get(key(rot(s.p, m.ax, m.q), rot(s.n, m.ax, m.q))) : i));
+  const solved = () => S.map((_, i) => i);
+  const turn = (s, m) => { const o = s.slice(), p = perm(m); for (let i = 0; i < 54; i++) o[p[i]] = s[i]; return o; };
+  const run = (s, a) => list(a).reduce(turn, s);
+  const at = (p, n) => IDX.get(key(p, n));
+  const CENTER = Object.fromEntries(FACE.map(f => [f, at(NORM[f], NORM[f])]));
+  const col = (s, i) => S[s[i]].f;                                   // i 자리에 지금 있는 색(=원래 면 이름)
+  const okAt = (s, i) => col(s, i) === col(s, CENTER[S[i].f]);       // 그 면 가운데 색과 같은가
+  const kind = i => S[i].p.filter(v => v).length;                    // 1=가운데 2=모서리 3=꼭짓점
+  // 통째 돌리기(x·y·z)와 두 겹·가운데 줄 돌리기를 바깥 면 돌리기로만 바꾼다 (실물 큐브로 모양 만들 때 쓰기 쉽게)
+  const PLAIN = { r:['L','x'], l:['R',"x'"], u:['D','y'], d:['U',"y'"], f:['B','z'], b:['F',"z'"], M:["L'",'R',"x'"], E:["D'",'U',"y'"], S:["F'",'B','z'] };
+  function plain(a) { let map = Object.fromEntries(FACE.map(f => [f, f])); const out = [];
+    const step = m => { if ('xyz'.includes(m.m)) { const n = {}; for (const g of FACE) { const v = rot(NORM[g], m.ax, m.q).join(); n[FACE.find(f => NORM[f].join() === v)] = map[g]; } map = n; }
+      else if (PLAIN[m.m]) for (const t of PLAIN[m.m]) { const b = parse(t)[0]; for (let k = 0; k < Math.abs(m.a); k++) step(mk(b.m, m.a < 0 ? -b.a : b.a)); }
+      else out.push(mk(map[m.m], m.a)); };
+    list(a).forEach(step); return tidy(out); }
+  // sel에 드는 자리의 조각이 모두 제자리인가
+  const good = (s, sel) => S.every((q, i) => !sel(q, kind(i)) || okAt(s, i));
+  return { S, NORM, FACE, CENTER, rot, parse, inv, text, tidy, plain, mk, solved, turn, run, at, col, okAt, kind, good, list };
+})();
+/* 단계가 끝났는지 보는 규칙 (자료 검산과 화면 색칠에 같이 쓴다) */
+const GOAL = {
+  daisy: s => [[1,1,0],[-1,1,0],[0,1,1],[0,1,-1]].every(p => Cube.col(s, Cube.at(p, [0,1,0])) === 'D'),
+  cross: s => Cube.good(s, (q, k) => k === 2 && q.p[1] === -1),
+  first: s => Cube.good(s, q => q.p[1] === -1),
+  two:   s => Cube.good(s, q => q.p[1] < 1),
+  ycross:s => GOAL.two(s) && Cube.good(s, (q, k) => k === 2 && q.f === 'U'),
+  yedge: s => GOAL.two(s) && Cube.good(s, (q, k) => k === 2),
+  ypos:  s => GOAL.yedge(s) && [[1,1],[1,-1],[-1,1],[-1,-1]].every(([x, z]) => {      // 세 색이 모두 맞으면 방향이 틀려도 제자리
+    const i = [[0,1,0],[x,0,0],[0,0,z]].map(n => Cube.at([x,1,z], n));
+    return i.map(k => Cube.col(s, k)).sort().join() === i.map(k => Cube.col(s, Cube.CENTER[Cube.S[k].f])).sort().join(); }),
+  oll:   s => GOAL.two(s) && Cube.good(s, q => q.f === 'U'),
+  all:   s => Cube.good(s, () => true),
+};
+
+/* 2) 흰색 십자가 최단 풀이 — 흰 모서리 4개의 모든 배치(190,080가지)를 한 번 훑어 거리표를 만든다 */
+const Cross = (() => {
+  const { S, at, NORM, FACE } = Cube, E = S.map((_, i) => i).filter(i => Cube.kind(i) === 2), no = new Map(E.map((i, k) => [i, k]));
+  const HOME = ['F','R','B','L'].map(f => at([NORM[f][0], -1, NORM[f][2]], NORM.D));
+  const MV = FACE.flatMap(f => [1, -1, 2].map(a => Cube.mk(f, a)));
+  const T = MV.map(m => { const s = Cube.turn(Cube.solved(), m), o = Array(24); E.forEach((p, k) => { o[no.get(s[p])] = k; }); return o; });
+  const enc = c => c[0] + 24 * (c[1] + 24 * (c[2] + 24 * c[3]));
+  let D = null;
+  function table() { if (D) return D; D = new Uint8Array(24 ** 4).fill(255); let q = [HOME.map(h => no.get(h))]; D[enc(q[0])] = 0;
+    for (let d = 1; q.length; d++) { const nx = []; for (const c of q) for (const t of T) { const n = [t[c[0]], t[c[1]], t[c[2]], t[c[3]]], e = enc(n); if (D[e] === 255) { D[e] = d; nx.push(n); } } q = nx; } return D; }
+  const code = s => HOME.map(h => no.get(s.indexOf(h)));
+  const depth = s => table()[enc(code(s))];
+  const COST = { R:0, U:0, L:.4, F:.5, D:.6, B:2 };
+  // 가장 짧은 풀이들 가운데 손이 편한 것 하나
+  function solve(s) { table(); let best = null, bc = 1e9, n = 0;
+    (function go(c, path, cost) { const d = D[enc(c)]; if (n > 4000 || cost >= bc) return; if (!d) { n++; best = path; bc = cost; return; }
+      T.forEach((t, k) => { const x = c.map(v => t[v]); if (D[enc(x)] === d - 1) go(x, [...path, MV[k]], cost + COST[MV[k].m]); }); })(code(s), [], 0);
+    return best; }
+  function scramble(n) { const o = []; while (o.length < n) { const m = MV[Math.random() * 18 | 0], a = o[o.length - 1], b = o[o.length - 2];
+      if (a && (a.m === m.m || (a.ax === m.ax && b && b.ax === m.ax))) continue; o.push(m); } return o; }
+  // 딱 d번 만에 십자가가 되는 문제
+  function puzzle(d) { table(); for (let k = 0; k < 60000; k++) { const a = scramble(10), s = Cube.run(Cube.solved(), a); if (depth(s) === d) return { set: a, alg: solve(s) }; } return null; }
+  return { table, depth, solve, scramble, puzzle };
+})();
+</script>
+<script id="data">
+/* 3) 배울 내용. alg=공식(괄호는 외우기 좋은 묶음), 처음 모양은 공식을 거꾸로 돌려 자동으로 만든다.
+   base=공식이 끝났을 때의 모양(없으면 다 맞춘 큐브), setup=처음 모양을 직접 정할 때, goal=끝났을 때 지켜져야 할 규칙(검산용) */
+const x = (s, n) => Array(n).fill(`(${s})`).join(' ');
+const A2 = "R U R' U'", A3R = "(U R U' R') (U' F' U F)", A3L = "(U' L' U L) (U F U' F')", A4 = "F R U R' U' F'", A5 = "(R U R' U) (R U2 R') U", A6 = "(U R U' L') (U R' U' L)", A7 = "R' D' R D";
+const TWIST = `${x(A7, 2)} U ${x(A7, 2)} U ${x(A7, 2)} U2`, twist = Cube.text(Cube.inv(TWIST));
+const BASIC = [
+  { id: 'b1', name: '흰색 십자가', mask: 'cross', goal: 'cross', view: 'iso',
+    text: '노란 가운데 둘레에 흰 조각 4개를 모아 꽃을 만들어요. 그다음 옆 색을 가운데 색과 맞추고, 그 면을 두 번 돌려 아래로 내리면 십자가가 돼요.',
+    groups: [{ name: '꽃 만들기', cases: [
+      { id: 'b1a', name: '흰 조각이 가운데 줄에 있어요', tip: '흰 조각이 있는 쪽을 위로 한 번 올려요.', alg: "R", setup: "F2 R2 B2 L2 R'", goal: 'daisy' },
+      { id: 'b1b', name: '흰색이 바닥을 봐요', tip: '그 면을 두 번 돌리면 위로 올라와요.', alg: "R2", setup: "F2 B2 L2", goal: 'daisy' },
+      { id: 'b1c', name: '아랫줄에서 흰색이 옆을 봐요', tip: '먼저 앞면을 돌려 가운데 줄로 보낸 다음 올려요.', alg: "F L'", setup: "R2 L2 B2 L F'", goal: null },
+      { id: 'b1d', name: '올릴 자리에 꽃잎이 이미 있어요', tip: '윗줄을 돌려 빈자리를 먼저 만들고 올려요. 안 그러면 꽃잎이 밀려나요.', alg: "U R", setup: "F2 R2 B2 L2 R' U'", goal: 'daisy' }] },
+      { name: '꽃을 십자가로 내리기', cases: [
+      { id: 'b1e', name: '옆 색이 가운데와 같아요', tip: '흰 조각의 옆 색과 가운데 색이 같으면 그 면을 두 번 돌려요.', alg: "F2" },
+      { id: 'b1f', name: '꽃 하나를 끝까지 내려 봐요', tip: '윗줄을 돌려 옆 색을 맞추고, 두 번 돌리기. 네 번 되풀이해요.', alg: "(U F2) (U R2) (U' L2) (U2 B2)" }] }] },
+  { id: 'b2', name: '1층 맞추기', mask: 'first', goal: 'first', view: 'iso',
+    text: '흰색이 있는 꼭짓점을 찾아 제자리 바로 위(오른쪽 앞)에 놓아요. 그 조각이 내려갈 때까지 공식을 되풀이해요.', key: A2,
+    groups: [{ name: '흰색이 보는 쪽을 살펴봐요', cases: [
+      { id: 'b2a', name: '흰색이 오른쪽을 봐요: 1번', tip: '공식 한 번이면 쏙 들어가요.', alg: x(A2, 1) },
+      { id: 'b2b', name: '흰색이 위를 봐요: 3번', tip: '세 번 되풀이해요. 중간에 멈추지 않아요.', alg: x(A2, 3) },
+      { id: 'b2c', name: '흰색이 앞을 봐요: 5번', tip: '다섯 번 되풀이해요. 한 번 할 때마다 흰색이 어디를 보는지 확인해요.', alg: x(A2, 5) },
+      { id: 'b2d', name: '제자리인데 돌아가 있어요: 2번', tip: '흰색이 바닥이 아니라 옆을 보면 그 자리에서 되풀이해요. 2번 또는 4번이면 맞아요.', alg: x(A2, 2) }] }] },
+  { id: 'b3', name: '2층 맞추기', mask: 'two', goal: 'two', view: 'iso',
+    text: '윗줄에서 노란색이 없는 모서리 조각을 찾아요. 앞쪽 색을 가운데와 맞춘 다음, 위쪽 색이 있는 방향으로 넣어요.',
+    groups: [{ name: '어느 쪽으로 넣을까요', cases: [
+      { id: 'b3a', name: '오른쪽으로 넣기', tip: '위쪽 색이 오른쪽 가운데 색과 같을 때 써요.', alg: A3R },
+      { id: 'b3b', name: '왼쪽으로 넣기', tip: '위쪽 색이 왼쪽 가운데 색과 같을 때 써요.', alg: A3L },
+      { id: 'b3c', name: '2층에 뒤집혀 끼었어요', tip: '오른쪽 공식을 한 번 해서 빼내요. 윗줄을 돌려 색을 맞추고 다시 넣어요.', alg: `${A3R} U2 ${A3R}` }] }] },
+  { id: 'b4', name: '노란 십자가', mask: 'olle', goal: 'ycross', view: 'top',
+    text: '윗면의 노란 모서리만 봐요. 점, ㄱ자, 일자 가운데 무엇인지 찾고 방향을 맞춰 놓아요. 꼭짓점은 아직 신경 쓰지 않아요.', key: A4,
+    groups: [{ name: '윗면 모양', cases: [
+      { id: 'b4a', name: '일자: 1번', tip: '가로로 놓고 공식을 한 번 해요.', alg: x(A4, 1) },
+      { id: 'b4b', name: 'ㄱ자: 2번', tip: '노란 조각이 뒤쪽과 왼쪽에 오게 놓아요. 한 번 하면 일자가 되고, 한 번 더 하면 십자가예요.', alg: x(A4, 2) },
+      { id: 'b4c', name: '점: 3번', tip: '한 번 하면 ㄱ자가 돼요. 윗줄을 두 번 돌려 뒤쪽과 왼쪽으로 맞춘 다음 두 번 더 해요.', alg: `(${A4}) U2 ${x(A4, 2)}` }] }] },
+  { id: 'b5', name: '십자가 옆면', mask: 'yedge', goal: 'yedge', view: 'top',
+    text: '윗줄을 돌려 가며 옆 색이 가운데와 맞는 면을 찾아요. 두 면이 맞을 때 멈추고, 맞은 면이 이웃인지 마주 보는지 봐요.', key: A5,
+    groups: [{ name: '맞은 두 면의 위치', cases: [
+      { id: 'b5a', name: '이웃한 두 면이 맞아요', tip: '맞은 면을 오른쪽과 뒤쪽에 놓고 공식을 한 번 해요.', alg: A5 },
+      { id: 'b5b', name: '마주 보는 두 면이 맞아요', tip: '아무 방향에서나 공식을 한 번 해요(마지막 U는 빼도 돼요). 이웃한 두 면이 맞으면 오른쪽과 뒤쪽에 놓고 한 번 더 해요.', alg: "(R U R' U) (R U2 R') y' (R U R' U) (R U2 R') U" }] }] },
+  { id: 'b6', name: '꼭짓점 자리', mask: 'all', goal: 'ypos', view: 'iso',
+    text: '꼭짓점의 세 가지 색이 둘레 가운데 색과 같으면 제자리예요. 노란색이 위를 보지 않아도 괜찮아요.', key: A6,
+    groups: [{ name: '제자리인 꼭짓점을 찾아요', cases: [
+      { id: 'b6a', name: '하나가 제자리: 1번', tip: '맞은 꼭짓점을 오른쪽 앞에 놓고 공식을 해요.', alg: A6, base: twist },
+      { id: 'b6b', name: '하나가 제자리: 2번', tip: '한 번 하고도 나머지가 안 맞으면 그대로 한 번 더 해요.', alg: `${A6} ${A6}`, base: twist },
+      { id: 'b6c', name: '제자리가 하나도 없어요', tip: '아무 방향에서나 한 번 해요. 맞은 꼭짓점이 생기면 오른쪽 앞에 놓고 다시 해요.', alg: `${A6} y ${A6}`, base: twist }] }] },
+  { id: 'b7', name: '노란색 뒤집기', mask: 'all', goal: 'all', view: 'iso',
+    text: '노란색이 위를 안 보는 꼭짓점을 오른쪽 앞에 놓고 네 동작을 되풀이해요. 하나가 맞으면 큐브는 그대로 두고 윗줄만 돌려 다음 꼭짓점을 가져와요.', key: A7,
+    groups: [{ name: '꼭짓점 하나 뒤집기', cases: [
+      { id: 'b7a', name: '노란색이 오른쪽을 봐요: 2번', tip: '아래쪽이 흐트러져 보여도 괜찮아요. 노란색이 위로 올 때까지만 해요.', alg: x(A7, 2), goal: 'upFR' },
+      { id: 'b7b', name: '노란색이 앞을 봐요: 4번', tip: '네 번 되풀이하면 노란색이 위로 와요.', alg: x(A7, 4), goal: 'upFR' }] },
+      { name: '끝까지 맞추기', cases: [
+      { id: 'b7c', name: '두 개가 남았어요', tip: '첫 번째를 맞추고 윗줄만 한 번 돌려 다음 꼭짓점을 가져와요. 마지막에 윗줄을 맞추면 완성이에요.', alg: `${x(A7, 2)} U ${x(A7, 4)} U'` },
+      { id: 'b7d', name: '세 개가 남았어요', tip: '맞추고, 윗줄 돌리고. 세 번 되풀이한 뒤 윗줄을 맞춰요.', alg: TWIST }] }] },
+];
+/* CFOP — 공식은 speedcubedb.com에 정리된 표준 공식을 대조해 넣었다 (tests/check.mjs가 전부 돌려 확인).
+   크로스·F2L·2-Look·1-Look은 유튜브 iamzoone 강의의 공식·순서를 따른다. v=[영상, 시작 초] */
+const F2L = { 1:"U (R U' R')", 2:"U' (F' U F)", 3:"F' U' F", 4:"R U R'", 5:"(U' R U R') U2 (R U' R')", 6:"(U F' U' F) U2 (F' U F)", 7:"(U' R U2 R') U2 (R U' R')", 8:"(U F' U2 F) U2 (F' U F)",
+  9:"(U' R U' R') U (F' U' F)", 10:"(U' R U R') U (R U R')", 11:"(U' R U2 R') U (F' U' F)", 12:"(R U' R' U) (R U' R') U2 (R U' R')", 13:"(U F' U F) U' (F' U' F)", 14:"(U' R U' R') U (R U R')",
+  15:"(R U R') U2 (R U' R' U) (R U' R')", 16:"(R U' R') U2 (F' U' F)", 17:"(R U2 R') U' (R U R')", 18:"(F' U2 F) U (F' U' F)", 19:"U (R U2 R') U (R U' R')", 20:"U' (F' U2 F) U' (F' U F)",
+  21:"(R U' R') U2 (R U R')", 22:"(F' U F) U2 (F' U' F)", 23:"U (R U' R' U') (R U' R' U) (R U' R')", 24:"F (U R U' R') F' (R U' R')", 25:"(U' F' U F) (U R U' R')", 26:"(U R U' R') (U' F' U F)",
+  27:"(R U' R' U) (R U' R')", 28:"(F' U F U') (F' U F)", 29:"(F' U' F U) (F' U' F)", 30:"(R U R' U') (R U R')", 31:"(R U' R') U (F' U F)", 32:"(U R U' R') (U R U' R') (U R U' R')",
+  33:"(U' R U' R') U2 (R U' R')", 34:"(U R U R') U2 (R U R')", 35:"(U' R U R') U (F' U' F)", 36:"(U F' U' F) U' (R U R')", 37:"(R U2 R' U) (R U2 R') U (F' U' F)", 38:"(R U' R' U') (R U R') U2 (R U' R')",
+  39:"(R U' R' U) (R U2 R') U (R U' R')", 40:"(R U' R' U') (R U' R') U (F' U' F)", 41:"(R U R' U') (R U' R') U2 (F' U' F)" };
+const OLL = { 1:"(R U2 R') (R' F R F') U2 (R' F R F')", 2:"F (R U R' U') F' f (R U R' U') f'", 3:"f (R U R' U') f' U' F (R U R' U') F'", 4:"f (R U R' U') f' U F (R U R' U') F'",
+  5:"r' U2 (R U R' U) r", 6:"r U2 (R' U' R U') r'", 7:"r (U R' U R) U2 r'", 8:"r' (U' R U' R') U2 r", 9:"(R U R' U') (R' F R) (R U R' U') F'", 10:"(R U R' U) (R' F R F') (R U2 R')",
+  11:"M (R U R' U R U2 R') U M'", 12:"M' (R' U' R U' R' U2 R) U' M", 13:"(r U' r') U' (r U r') (F' U F)", 14:"R' F (R U R') F' R (F U' F')", 15:"(r' U' r) (R' U' R U) (r' U r)", 16:"(r U r') (R U R' U') (r U' r')",
+  17:"(R U R' U) (R' F R F') U2 (R' F R F')", 18:"(R U2 R') (R' F R F') U2 M' (U R U' r')", 19:"M U (R U R' U') M' (R' F R F')", 20:"(r U R' U') M2 (U R U' R') U' M'", 21:"F (R U R' U') (R U R' U') (R U R' U') F'",
+  22:"f (R U R' U') f' F (R U R' U') F'", 23:"R2 D (R' U2 R) D' (R' U2 R')", 24:"(r U R' U') (r' F R F')", 25:"F' (r U R' U') (r' F R)", 26:"(R' U' R U') (R' U2 R)", 27:"(L U L' U) (L U2 L')", 28:"(r U R' U') M (U R U' R')",
+  29:"(R U R') U' (R U' R') (F' U' F) (R U R')", 30:"F U (R U2 R') U' (R U2 R') U' F'", 31:"(R' U' F) (U R U' R') F' R", 32:"S (R U R' U') (R' F R f')", 33:"(R U R' U') (R' F R F')", 34:"(R U R2 U') (R' F) (R U R U') F'",
+  35:"(R U2 R') (R' F R F') (R U2 R')", 36:"(L' U' L U') (L' U L U) (L F' L' F)", 37:"F R (U' R' U') (R U R') F'", 38:"(R U R' U) (R U' R' U') (R' F R F')", 39:"L F' (L' U' L U) F U' L'", 40:"R' F (R U R' U') F' U R",
+  41:"(R U R' U) (R U2 R') F (R U R' U') F'", 42:"(R' U' R U') (R' U2 R) F (R U R' U') F'", 43:"R' U' (F' U F) R", 44:"f (R U R' U') f'", 45:"F (R U R' U') F'", 46:"R' U' (R' F R F') U R", 47:"F' (L' U' L U) (L' U' L U) F",
+  48:"F (R U R' U') (R U R' U') F'", 49:"r U' (r2 U) (r2 U) r2 U' r", 50:"r' U (r2 U') (r2 U') r2 U r'", 51:"f (R U R' U') (R U R' U') f'", 52:"R' (F' U' F U') (R U R' U) R", 53:"(r' U' R U') (R' U R U') (R' U2 r)",
+  54:"(r U R' U) (R U' R' U) (R U2 r')", 55:"R U2 R2 (U' R U' R') U2 (F R F')", 56:"(r U r') (U R U' R') (U R U' R') (r U' r')", 57:"(R U R' U') M' (U R U' r')" };
+const PLL = { Aa:"x (R' U R') D2 (R U' R') D2 R2 x'", Ab:"x R2 D2 (R U R') D2 (R U' R) x'", E:"x' (R U' R' D) (R U R' D') (R U R' D) (R U' R' D') x", F:"(R' U' F') (R U R' U') R' F R2 (U' R' U') (R U R' U) R",
+  Ga:"R2 (U R' U R' U' R U') R2 D (U' R' U R) D'", Gb:"(R' U' R U) D' R2 (U R' U R U' R U') R2 D", Gc:"R2 (U' R U' R U R' U) R2 D' (U R U' R') D", Gd:"(R U R' U') D R2 (U' R U' R' U R' U) R2 D'",
+  H:"(M2 U' M2) U2 (M2 U' M2)", Ja:"(R' U L') U2 (R U' R') U2 R L", Jb:"(R U R' F') (R U R' U') R' F R2 U' R'", Na:"(R U R' U) (R U R' F') (R U R' U') R' F R2 U' R' U2 (R U' R')", Nb:"(R' U R U' R') (F' U' F) (R U R') (F R' F') (R U' R)",
+  Ra:"(R U' R' U') (R U R D) (R' U' R D') (R' U2 R')", Rb:"(R' U2) (R U2) (R' F R) (U R' U' R') F' R2", T:"(R U R' U') (R' F R2) (U' R' U') (R U R' F')", Ua:"(M2 U M') U2 (M U M2)", Ub:"(M2 U' M') U2 (M U' M2)",
+  V:"(R' U R' U') (R D' R' D) (R' U D') (R2 U' R2) D R2", Y:"F R (U' R' U') (R U R' F') (R U R' U') (R' F R F')", Z:"(M2 U' M2) U' (M U2 M2) (U2 M)" };
+const YT = { cross: '866lA_X4edg', f2l: 'jNRSZOvquxU', oll: 'Jt2yRE_HdrE', pll: 'HVIEiMsfFk0' };
+const OLL_NAME = { 21: '카 (OLL 21)', 22: '브루노 (OLL 22)', 26: '안티쑨 (OLL 26)', 27: '쑨 (OLL 27)', 24: '카멜레온 (OLL 24)', 23: '슈퍼맨 (OLL 23)', 25: '보우타이 (OLL 25)' };
+const OLL_TIP = { 21: '헤드라이트가 앞과 뒤에 오게 놓아요.', 22: '헤드라이트를 왼쪽에 놓아요.', 26: '노란 꼭짓점은 왼쪽 뒤, 앞면 노란색은 왼쪽에 보이게 놓아요.', 27: '안티쑨을 왼손으로 그대로 하는 공식이에요. 노란 꼭짓점은 오른쪽 뒤, 앞면 노란색은 오른쪽에 보이게 놓아요.',
+  24: '노란 꼭짓점 두 개를 오른쪽에 놓아요. 영상 화면 자막은 첫 글자가 잘못됐고, 이 공식이 설명란에서 고친 공식이에요.', 23: '헤드라이트가 나를 보게 놓아요. 바닥(D)도 돌아가니 천천히 익혀요.', 25: '앞면 노란색이 오른쪽에 보이게 놓아요.' };
+const PLL_NAME = { Jb: 'Jb: 헤드라이트 1개', Y: 'Y: 헤드라이트 0개', H: 'H: 마주 보는 색', Z: 'Z: 이웃한 색', Ua: 'Ua: 시계 반대 방향', Ub: 'Ub: 시계 방향' };
+const PLL_TIP = { Jb: '헤드라이트를 왼쪽에 놓아요.', Y: '어느 방향에서 해도 돼요.', H: '네 면 모두 가운데 색이 반대편 색일 때예요. 어느 방향에서 해도 돼요.', Z: '가운데 색이 이웃한 면의 색일 때예요. 앞과 왼쪽, 뒤와 오른쪽이 서로 바뀌게 놓아요.', Ua: '다 맞은 면을 나를 보게 놓아요. 앞에서 볼 때 왼쪽 조각이 오른쪽으로 가요.', Ub: '다 맞은 면을 나를 보게 놓아요. 앞에서 볼 때 오른쪽 조각이 왼쪽으로 가요.' };
+const VID = { oll21: [YT.oll, 150], oll22: [YT.oll, 172], oll26: [YT.oll, 230], oll27: [YT.oll, 273], oll24: [YT.oll, 292], oll23: [YT.oll, 306], oll25: [YT.oll, 330], pllJb: [YT.pll, 62], pllY: [YT.pll, 96], pllH: [YT.pll, 171], pllZ: [YT.pll, 183], pllUa: [YT.pll, 194], pllUb: [YT.pll, 199] };
+/* 1-Look OLL·PLL — iamzoone 강의 13편의 공식·순서 그대로. [번호, 초, 공식, '알아보는 법|영상 공식 이야기(다른 공식을 고르면 숨김)', [다른 공식 이름, 공식, 초]…]
+   앱의 표준 공식(OLL·PLL 표)과 다른 것은 '표준 공식'도 함께 골라 볼 수 있다. 영상 화면의 Rw·Lw·Fw·Dw는 r·l·f·d로 적는다 */
+const LOOK_OLL = [
+  ['P 모양', 'MoY7BZkms9c', [
+    [44, 86, "F (U R U' R') F'", 'P 모양이고, 오른쪽 옆면에 노란색 세 칸이 붙어 있어요. 꼬리가 앞쪽(아래)에 오게 놓아요.', ['표준 공식', OLL[44]]],
+    [43, 138, "F' (U' L' U L) F", '44번의 좌우가 바뀐 모양이에요. 왼쪽 옆면에 세 칸이 붙어 있어요. 왼손으로 해요.'],
+    [31, 211, "(R' U' F) (U R U' R') (F' R)", 'P 모양인데 왼쪽 옆면에는 한 칸, 앞면에는 두 칸이 보여요. 꼬리가 앞쪽에 오게 놓아요.'],
+    [32, 260, "(L U F') (U' L' U L) (F L')", '31번의 좌우가 바뀐 모양이에요. 오른쪽 옆면에 한 칸, 앞면에 두 칸이 보여요.|왼손으로 해요.', ['표준 공식 (S 사용)', OLL[32]]]]],
+  ['네모와 물고기', 'BsVatzZi3Y8', [
+    [6, 50, "r U2 (R' U' R U') r'", '네모를 오른쪽 뒤에 놓아요. 쑨을 거꾸로 하는 공식인데, 처음과 마지막만 두 겹으로 잡아요.'],
+    [5, 120, "l' U2 (L U L' U) l", '6번의 좌우가 바뀐 모양이에요. 네모를 왼쪽 뒤에 놓고 왼손으로 해요.'],
+    [37, 217, "F (R U' R' U') (R U R') F'", '물고기 모양이고, 앞면과 오른쪽 옆면에 두 칸 블럭이 있어요.'],
+    [35, 248, "(R U2 R2) (F R F') (R U2 R')", '물고기 모양인데 옆면에 두 칸 블럭이 하나도 없어요. 37번과는 전혀 다른 공식이에요.']]],
+  ['T, W, C 모양', 'Nr-x_kVKTGI', [
+    [45, 43, "F (R U R' U') F'", 'T 모양이고, 왼쪽 옆면에 헤드라이트가 있어요. 영상에서 가장 쉬운 OLL로 꼽아요.'],
+    [33, 62, "(R U R' U') (R' F R F')", 'T 모양이고, 앞면과 뒷면에 두 칸 블럭이 있어요. 오른손 기본기에 슬레지해머를 이어 붙인 공식이에요.'],
+    [38, 105, "(R U R' U) (R U' R' U') (R' F R F')", 'W(계단) 모양이에요. 마지막은 슬레지해머예요.'],
+    [36, 147, "(L' U' L U') (L' U L U) (L F' L' F)", '38번의 좌우가 바뀐 모양이에요. 왼손으로 해요.'],
+    [46, 210, "(R' U') (R' F R F') (U R)", 'C 모양이고, 오른쪽 옆면에 노란색 세 칸이 붙어 있어요.'],
+    [34, 255, "(R U R2 U') (R' F R U) (R U' F')", 'C 모양인데 옆면에 붙은 블럭이 없어요.']]],
+  ['번개 모양', '68VDiI4_pPE', [
+    [41, 30, "(R U R' U R U2 R') F (R U R' U') F'", '번개에 점이 하나 더 있고 옆면 블럭이 없어요. 점이 앞쪽에 오게 놓아요. 쑨을 하면 T 모양(45번)이 돼요.'],
+    [42, 54, "(R' U' R U' R' U2 R) F (R U R' U') F'", '41번과 비슷한데 점이 뒤쪽에 있어요. 안티쑨을 하면 T 모양(45번)이 돼요.'],
+    [30, 88, "(F R' F R2) (U' R' U') (R U R' F2)", '번개에 점이 하나 더 있고, 오른쪽 옆면에 두 칸 블럭이 있어요.', ['표준 공식', OLL[30]]],
+    [29, 108, "(R U R' U') (R U' R') (F' U' F) (R U R')", '번개에 점이 하나 더 있고, 두 칸 블럭이 나를 보게 놓아요.', ['다른 공식 (S 사용)', "S' (R U R' U') (R' F R F') U S", 130]],
+    [7, 170, "r (U R' U R U2) r'", '번개만 있고 두 칸 블럭이 두 군데예요. 쑨을 두 겹으로 잡고 하는 공식이에요.'],
+    [8, 191, "l' (U' L U' L' U2) l", '7번의 좌우가 바뀐 모양이에요.|왼손이 어려우면 오른손 공식을 골라요.', ['오른손 공식', "r' (U' R U' R' U2) r", 203]],
+    [12, 225, "M' (R' U' R U' R' U2 R) U' M", '번개만 있고 두 칸 블럭이 한 군데예요. 안티쑨 앞뒤에 M을 붙인 공식이에요.'],
+    [11, 261, "M' (L U L' U L U2 L') U M", '12번의 좌우가 바뀐 모양이에요.|안티쑨을 왼손으로 해요.', ['오른손 공식', "r (U R' U) (R' F R F') (R U2 r')", 300], ['표준 공식', OLL[11]]]]],
+  ['L 모양', '8aKFKEDPDmY', [
+    [9, 20, "(R U R' U') (R' F R2) (U R' U' F')", 'L을 왼쪽, 점을 오른쪽에 놓으면 두 칸 블럭이 앞쪽에 있어요.'],
+    [10, 41, "(R U R' U) (R' F R F') (R U2 R')", 'L을 왼쪽, 점을 오른쪽에 놓으면 두 칸 블럭이 뒤쪽에 있어요.'],
+    [48, 80, "f (U R U' R') (U R U' R') f'", 'L 모양에 두 칸 블럭과 헤드라이트가 있어요. 헤드라이트를 오른쪽에 놓아요.|영상이 추천하는 공식이에요.', ['첫 번째 공식', "F (R U R' U') (R U R' U') F'", 66]],
+    [47, 102, "(R' U') (R' F R F') (R' F R F') (U R)", '48번의 좌우가 바뀐 모양이에요.|영상이 추천하는 오른손 공식이고, 가운데는 슬레지해머 두 번이에요.', ['표준 공식 (왼손)', OLL[47]]],
+    [49, 127, "(r U') (r2 U) (r2 U) (r2 U' r)", 'L 모양에 세 칸 블럭과 두 칸 블럭이 있어요. 두 칸 블럭이 앞쪽이에요. 손을 바꿔 쥐지 말고 그대로 r로 시작해요.'],
+    [50, 155, "(r' U) (r2 U') (r2 U') (r2 U r')", '49번과 비슷한데 두 칸 블럭이 뒤쪽이에요. 이것도 손을 바꿔 쥐지 않아요.'],
+    [54, 180, "r U2 (R' U' R U) (R' U' R U') r'", 'L 모양에 세 칸 블럭과 헤드라이트가 있어요. 세 칸 블럭이 나를 보게 놓아요.', ['표준 공식', OLL[54]]],
+    [53, 197, "l' U2 (L U L' U') (L U L' U) l", '54번의 좌우가 바뀐 모양이에요.|왼손으로 해요.', ['표준 공식 (오른손)', OLL[53]]]]] ];
+const LOOK_PLL = [
+  ['A', 'uxfp70t8ptY', [
+    ['Aa', 47, "x (R' U R') D2 (R U' R') D2 R2 x'", '두 칸 블럭 두 개가 이어져 있고 그 옆 색이 서로 같으면 A예요. 헤드라이트를 멀리(뒤쪽) 두고 시작해요.'],
+    ['Ab', 137, "x' (R U' R) D2 (R' U R) D2 R2 x", 'Aa의 좌우가 바뀐 모양이에요. 헤드라이트를 마주 보고 시작해요.', ['표준 공식', PLL.Ab]]]],
+  ['T, F, R', '1TRYEQYXs_g', [
+    ['T', 58, "(R U R' U') (R' F R2) (U' R' U') (R U R' F')", '헤드라이트를 왼쪽에 놓아요. 앞뒤 양쪽에 두 칸 블럭이 붙어 있고, 헤드라이트 가운데가 반대색이에요. 반대색이 아니면 R이에요.'],
+    ['F', 173, "(R' U' F') (R U R' U') (R' F R2) (U' R' U') (R U R' U R)", '세 칸 블럭 하나만 있고 다른 면에는 블럭이 없어요. 세 칸 블럭을 왼쪽에 놓아요.'],
+    ['Rb', 312, "(R' U2 R U2) (R' F R) (U R' U' R') (F' R2 U')", '헤드라이트가 나를 보게 놓아요. 두 칸 블럭이 왼쪽 옆면에만 있어요.'],
+    ['Ra', 390, "(R U' R' U') (R U R D) (R' U' R D') (R' U2 R' U')", '헤드라이트를 왼쪽에 놓아요. 두 칸 블럭이 앞면에만 있어요. Rb를 왼손으로 하는 것보다 빨라서 추천하는 공식이에요.']]],
+  ['J', '_xC1uOdBuqY', [
+    ['Jb', 130, "(R U R' F') (R U R' U') (R' F R2) (U' R' U')", '세 칸 블럭을 왼쪽에 놓았을 때, 앞면의 두 칸 블럭이 한 칸 떨어져 있으면 Jb예요.'],
+    ['Ja', 291, "x (R2 F R F') (R U2 r' U) (r U2) x'", '세 칸 블럭을 왼쪽에 놓았을 때, 앞면의 두 칸 블럭이 바로 이어져 있으면 Ja예요.|영상이 추천하는 공식이에요.', ['왼손 공식', "(L' U' L F) (L' U' L U) (L F' L2) (U L U)", 267], ['표준 공식 (영상은 비추천)', PLL.Ja]]]],
+  ['N', 'mof7j5NsHBU', [
+    ['Na', 214, "(R U R' U) (R U R' F') (R U R' U') (R' F R2) (U' R' U2) (R U' R')", '네 면 모두 두 칸 블럭이 오른쪽에 있고 헤드라이트가 없어요. R U R\' U를 하고 Jb를 한 다음 되돌리는 공식이라 길어도 외우기 쉬워요.'],
+    ['Nb', 249, "(R' U R U') (R' F' U' F) (R U R' F) (R' F' R) (U' R)", '네 면 모두 두 칸 블럭이 왼쪽에 있고 헤드라이트가 없어요. N은 나올 확률이 72분의 1씩이라 맨 나중에 외워도 돼요.']]],
+  ['G', '0XX8kgsQpWk', [
+    ['Ga', 62, "(R2 u R' U) (R' U' R u' R2) y' (R' U R)", '헤드라이트를 왼쪽에 놓고 두 칸 블럭을 마주 봐요.', ['표준 공식', PLL.Ga]],
+    ['Gb', 118, "(F' U' F) (R2 u R' U) (R U' R u' R2)", '헤드라이트를 뒤쪽에 놓고 두 칸 블럭을 마주 봐요.', ['표준 공식', PLL.Gb]],
+    ['Gc', 194, "(R2 F2) (R U2 R U2) (R' F R U) (R' U' R' F R2)", '헤드라이트를 오른쪽에 놓고 두 칸 블럭을 마주 봐요.', ['표준 공식', PLL.Gc]],
+    ['Gd', 284, "(R U R' U') (D R2 U' R) (U' R' U R') (U R2 D')", '이것만 보는 방향이 달라요. 헤드라이트는 왼쪽, 두 칸 블럭은 오른쪽에 놓아요.']]],
+  ['Y, V', '0Lbvg7UvZxE', [
+    ['Y', 45, "F (R U' R' U') (R U R' F') (R U R' U') (R' F R F')", '헤드라이트가 없고 두 칸 블럭 두 개가 서로 떨어져 있어요. 하나는 앞면, 하나는 오른쪽 옆면에 오게 놓아요.'],
+    ['V', 285, "(R' U R' d') (R' F' R2 U') (R' U R' F) (R F)", '두 칸 블럭 두 개가 이어져 있고 그 옆 색이 서로 다르면 V예요. 이어진 곳을 왼쪽 앞에 놓아요.', ['표준 공식', PLL.V]]]],
+  ['H, Z, E', 'GuDFTdjdbnM', [
+    ['H', 10, "(M2 U M2) U2 (M2 U M2)", '네 면 모두 가운데가 반대편 색이에요. 어느 방향에서 해도 돼요.', ['U를 거꾸로', PLL.H]],
+    ['Z', 40, "(M2 U' M2 U') (M U2 M2 U2) M", '가운데 색이 이웃한 면의 색이에요. 앞과 왼쪽, 뒤와 오른쪽이 서로 바뀌게 놓아요. 영상은 M 대신 M\'로 해도 된다고 해요.'],
+    ['E', 110, "x' (R U' R' D) (R U R' D') (R U R' D) (R U' R' D') x", '헤드라이트도 두 칸 블럭도 없고, 네 면 모두 양쪽 꼭짓점이 서로 반대색이에요. 화살표가 그림처럼 오게 놓아요.']]],
+  ['U', 'iL4fvEeDg80', [
+    ['Ua', 78, "(M2 U M') U2 (M U M2)", '다 맞은 면을 나를 보게 놓아요. 앞에서 볼 때 왼쪽 조각이 오른쪽으로 가요.'],
+    ['Ub', 111, "(M2 U' M') U2 (M U' M2)", '다 맞은 면을 나를 보게 놓아요. 앞에서 볼 때 오른쪽 조각이 왼쪽으로 가요.']]] ];
+const looks = (pre, list, tail = '') => list.map(([name, vd, a]) => ({ name: name + tail, v: [vd, 0], cases: a.map(([k, t, alg, tip, ...more]) => ({ id: pre + k, name: pre === 'pll' ? `${k} 펌` : `OLL ${k}`, tip: tip.replace('|', ' '), alg, v: [vd, t],
+  ...(more.length ? { alts: [{ n: '영상 공식', alg, v: [vd, t] }, ...more.map(([n, q, s]) => ({ n, alg: q, tip: tip.split('|')[0], v: s ? [vd, s] : null }))] } : {}) })) }));
+const pick = (pre, set, ids, names = {}, tips = {}) => ids.map(k => ({ id: pre + k, name: names[k] || `${pre.toUpperCase()} ${k}`, tip: tips[k] || '', alg: set[k], v: VID[pre + k] }));
+const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const CFOP = [
+  { id: 'c2', name: 'D-Cross', mask: 'cross', goal: 'cross', view: 'iso', from: '초보 1단계를 대신해요', v: [YT.cross, 27],
+    text: 'D-Cross(D크로스)는 흰색을 바닥(D)에 둔 채로 십자가를 만드는 방법이에요. 꽃을 거치지 않아요. 위에서 만들면 아래 조각이 안 보이고 뒤집는 시간도 들어요. 어떻게 섞어도 8번 안에 끝나고, 평균은 6번쯤이에요. 시작하기 전 15초 동안 흰 조각 네 개의 자리를 모두 찾고, 두세 개는 어떻게 넣을지 정해 둬요.',
+    trainer: true, groups: [{ name: '자주 나오는 움직임', cases: [
+      { id: 'x1', v: 360, like: 1, name: '바닥에서 뒤집힌 조각', tip: '흰색이 옆을 보고 있으면 그냥 돌려서는 안 맞아요. 옆으로 뺐다가 다시 넣어요.', alg: "F' D R' D'" },
+      { id: 'x2', v: 568, like: 1, name: '가운데 줄에 있는 조각', tip: '바닥을 먼저 돌려 자리를 맞춘 다음 내리고, 바닥을 되돌려요.', alg: "D' R' D" },
+      { id: 'x3', v: 457, like: 1, name: '윗줄에서 옆을 보는 조각', tip: '윗줄에서 바로 두 번 돌리면 뒤집혀 들어가요. 옆면을 거쳐 넣어요.', alg: "U' R' F R" }] }],
+    ex: [{ name: '영상 예제 11개', note: '흰색을 위, 초록색을 앞에 두고 섞은 다음 뒤집어요. 그다음 영상 풀이를 한 단계씩 따라 해요. 보는 각도와 앞에 두는 면도 영상과 같아요. 지금 맞출 조각에는 점이 찍혀 있어요.', pre: 'z2', end: 'z2', short: true, list: [
+      [268, "R D L D' L F2 U' R B L2 F' R2 L2 F2 R2 B D2 R2 F L", "영상 자막은 첫 동작이 R'로 적혀 있지만, 영상 속 큐브는 R로 섞은 모양이에요.", [
+        ["y2 L F", "빨강과 초록을 바닥으로 내려요. 이미 바닥에 있는 주황까지 셋 다 반대쪽 자리에 있어요.", 293, "LF"],
+        ["D2", "셋 다 반대쪽이니 바닥을 반 바퀴 돌리면 한 번에 맞아요.", 300, "LFR"],
+        ["U' F2", "남은 파랑은 위에서 색을 맞춰 놓고 두 번 돌려 내려요.", 302, "B"]]],
+      [307, "F' R B D L U F' U F' U D2 R2 U' R2 B2 L2 D2 F2 D' R2 U", "", [
+        ["y U F", "초록과 파랑이 뒤집혀 있어요. 파랑을 초록 바로 위로 옮기고 그 면을 한 번 돌리면 둘 다 바로 내릴 수 있게 돼요.", 318, "FB"],
+        ["D2", "함께 내려온 빨강이 반대쪽에 있으니 바닥을 반 바퀴 돌려 맞춰요.", 334, "L"],
+        ["R' L", "파랑과 초록을 양옆에서 하나씩 내려요.", 336, "BF"],
+        ["F2", "마지막 주황을 두 번 돌려 내려요.", 337, "R"]]],
+      [339, "U B2 L' B2 R2 D2 U2 R F2 L B2 R2 U' B' D' U B2 R' F U'", "", [
+        ["y2 F'", "바닥에서 흰색이 옆을 보는 빨강이 어려운 조각이에요. 먼저 옆줄로 빼 둬요.", 360, "L"],
+        ["B L2", "초록과 주황은 바로 내려요.", 364, "FR"],
+        ["U R' F2", "빨강을 내리면 파랑이 밀려나니, 파랑을 먼저 옮겨 둬요. 빨강을 내리고 파랑을 두 번 돌려 내려요.", 370, "LB"]]],
+      [378, "L' R2 B2 U2 B' D2 F2 U2 L2 F' R2 D2 U' R' B' L' U' L' R' U' F2", "", [
+        ["B R' F'", "초록, 빨강, 파랑을 차례로 내려요. 셋 다 반대쪽 자리예요. 파랑을 내릴 때 뒤집혀 있던 주황도 바로 서요.", 408, "FLB"],
+        ["D2", "셋 다 반대쪽이니 바닥을 반 바퀴 돌리면 한 번에 맞아요.", 417, "FLB"],
+        ["U' R2", "남은 주황을 위에서 맞춰 놓고 두 번 돌려 내려요.", 419, "R"]]],
+      [428, "F2 B' R' L U F2 L2 U' F' B2 L2 D' R2 D2 F2 U' B2 R2 U2 L2", "영상 풀이는 9번이에요. 차근차근 하나씩 맞추는 방법이라 가장 짧은 풀이보다 길어요.", [
+        ["y F'", "파랑을 바닥으로 내려요. 이때 초록은 잠깐 옆줄로 빠져나와요.", 453, "B"],
+        ["L D F'", "뒤집힌 주황을 옆줄로 옮겨 세워요. 바닥을 돌려 파랑을 제자리에 보내고 주황을 내려요.", 457, "R"],
+        ["D2 F'", "빨강은 주황의 반대쪽이에요. 바닥을 반 바퀴 돌리고 빨강을 내려요.", 464, "L"],
+        ["D' F'", "바닥을 한 칸 돌리고 초록을 내려요.", 470, "F"],
+        ["D'", "바닥을 한 칸 더 돌리면 네 개가 모두 맞아요.", 472, "FBRL"]]],
+      [478, "D R2 F2 U2 F2 D R2 F2 R2 L B2 R' D2 B' U F' U' B' R", "", [
+        ["y2 D L", "초록과 파랑은 반대색이에요. 초록을 한 칸 옮기고 파랑을 그 맞은편에 내려요.", 499, "FB"],
+        ["F2", "빨강을 두 번 돌려 내려요.", 514, "L"],
+        ["D2 F'", "주황은 빨강의 맞은편이에요. 바닥을 반 바퀴 돌리고 주황을 내려요.", 521, "R"],
+        ["D'", "바닥을 한 칸 돌리면 네 개가 모두 맞아요.", 524, "FBRL"]]],
+      [528, "L2 B2 R2 D' B2 U B2 U R2 B2 U' L' B F2 L D2 U' L' B' L", "영상 풀이는 9번이에요. 뒤집힌 조각부터 푸는 순서를 봐요.", [
+        ["y' R'", "뒤집힌 파랑부터 생각해요. 흰 조각이 없는 주황 쪽으로 빼 둬요.", 554, "B"],
+        ["D' B' D", "바닥을 한 칸 돌려 두고 파랑을 내린 다음 되돌려요. 빨강과 파랑이 맞았어요.", 568, "BL"],
+        ["y' U D F L2", "초록을 위에서 미리 옮겨 둬요. 바닥을 한 칸 돌리고 주황과 초록을 차례로 내려요.", 581, "RF"],
+        ["D'", "바닥을 한 칸 되돌리면 네 개가 모두 맞아요.", 590, "FBRL"]]],
+      [596, "U' D2 F' U2 F2 R2 B L2 U2 F2 D2 R2 D R U R B' U' F D", "", [
+        ["F B2", "파랑과 초록은 반대색이에요. 서로 마주 보게 먼저 내려요.", 603, "BF"],
+        ["D F", "바닥을 한 칸 돌리고 가까이 있는 주황을 내려요.", 613, "R"],
+        ["D2 F", "바닥을 반 바퀴 돌리고 빨강을 주황 맞은편에 내려요.", 616, "L"],
+        ["D'", "네 개의 순서가 맞았으니 바닥만 한 칸 돌리면 끝이에요.", 620, "FBRL"]]],
+      [628, "B2 L D L U2 F B D' B' R L' U2 R2 F2 U2 B2 R D2 R'", "", [
+        ["y2 L2 B", "빨강을 내리면 파랑이 초록 가운데 쪽으로 따라와요. 그대로 파랑도 내려요.", 642, "LB"],
+        ["F2", "초록을 파랑 맞은편에 내려요.", 648, "F"],
+        ["D' F'", "바닥을 한 칸 돌리고 주황을 내려요.", 650, "R"],
+        ["D'", "바닥을 한 칸 더 돌리면 네 개가 모두 맞아요.", 653, "FBRL"]]],
+      [658, "U' B2 R2 B2 L2 U2 L2 D' R2 B2 L U2 R D2 F' R F D' R D'", "", [
+        ["R'", "파랑을 먼저 내려요.", 690, "B"],
+        ["L2 F'", "초록을 내리기 전에 왼쪽 면을 돌려 주황을 앞으로 데려와서 내려요.", 693, "R"],
+        ["L'", "초록을 파랑 맞은편에 내려요.", 698, "F"],
+        ["D", "네 개의 순서가 맞았으니 바닥만 한 칸 돌리면 끝이에요.", 699, "FBRL"]]],
+      [700, "B D2 F2 U R D2 B L U' B2 D2 R2 F2 D' F2 U R2 L2 B2 D", "영상 풀이는 7번이에요.", [
+        ["y D R", "바닥에 뒤집힌 주황을 파랑 아래로 보내고 그 면을 한 번 돌려요. 둘 다 옆줄로 나와요.", 726, "RB"],
+        ["U L", "초록을 내릴 때 빨강이 밀리지 않게 먼저 옮겨 두고, 초록을 내려요.", 737, "FL"],
+        ["F R", "주황과 파랑을 차례로 내려요.", 740, "RB"],
+        ["B2", "마지막 빨강을 두 번 돌려 내려요.", 741, "L"]]]] }] },
+  { id: 'c3', name: 'F2L', mask: 'two', goal: 'two', view: 'iso', from: '초보 2·3단계를 대신해요', v: [YT.f2l, 53],
+    text: '꼭짓점과 모서리를 위에서 짝지어 1층과 2층을 한 번에 넣어요. 무엇이든 기본형 3개 가운데 하나로 바꾸면 돼요. 두 조각의 윗면 색이 같으면 1번, 다르면 2번, 꼭짓점의 흰색이 위를 보면 3번으로 만들어요. 영상 순서대로 기초반, 중급반, 고급반으로 나눴어요.',
+    groups: [{ lv: '기초반', name: '기본형 3개', cases: [
+      { id: 'g1', name: '1번 완성된 쌍 (오른손)', tip: '이미 짝이 됐어요. 빈자리를 들어 올리고, 쌍을 밀어 넣고, 다시 내려요.', alg: "R U' R'", v: 53 }, { id: 'g1l', name: '1번 완성된 쌍 (왼손)', tip: '왼쪽 빈자리에 넣을 때는 왼손으로 똑같이 해요.', alg: "L' U L", v: 80 },
+      { id: 'g2', name: '2번 윗면 색이 달라요 (오른손)', tip: '꼭짓점 옆면 색을 가운데 색과 맞춰 놓아요. 빈자리를 들어 올리고 한 번 돌리면 짝이 되면서 그대로 들어가요.', alg: "R U R'", v: 100 }, { id: 'g2l', name: '2번 윗면 색이 달라요 (왼손)', tip: '왼쪽 빈자리에 넣을 때예요.', alg: "L' U' L", v: 130 },
+      { id: 'g3', name: '3번 흰색이 위를 봐요', tip: '모서리를 옆 색에 맞춰 놓고 빈자리와 함께 숨겨요. 꼭짓점을 데려와 되돌리면 1번이 돼요.', alg: "(R U R') (U R U' R')", v: 145 }] },
+      { lv: '기초반', name: '떨어져 있으면: 기본형 만들기', v: 187, cases: [
+      { id: 'fb1', name: '윗면 색이 달라요: 2번으로', tip: '꼭짓점을 숨기면서 빈자리를 들어 올려요. 모서리를 옮기고 되돌리면 2번이에요.', alg: "(U' R U R') U (R U R')", v: 187 },
+      { id: 'fb2', name: '윗면 색이 같아요: 1번으로', tip: '숨길 때 흰색이 옆을 보게 해야 1번이 돼요. 모서리를 옮기고 되돌리면 짝이 돼서 올라와요.', alg: "(U' R U2 R') U2 (R U' R')", v: 231 }] },
+      { lv: '기초반', name: '붙어 있으면: 떨어뜨려서 기본형 만들기', v: 292, cases: [
+      { id: 'fb3', name: '윗면 색이 달라요: 2번으로', tip: '꼭 빈자리를 써서 숨겨요. 아무 데서나 숨기면 이미 맞춘 쌍이 빠져나와요.', alg: "(U' R U' R') U (R U R')", v: 292 },
+      { id: 'fb4', name: '흰색이 위를 봐요: 3번으로', tip: '꼭짓점을 숨기고 모서리를 옮겨서 먼저 떨어뜨려요. 그러면 3번이 돼요.', alg: "(U' R U2 R') U' (R U R') (U R U' R')", v: 341 }] },
+      { lv: '기초반', name: '잘못 끼어 있으면: 꺼내서 기본형 만들기', v: 374, cases: [
+      { id: 'fb5', name: '꺼낸 다음 1번으로', tip: '떨어져서 나오게 꺼내면 떼는 단계가 줄어요. 꺼냈을 때 윗면 색이 같으면 1번으로 만들어요.', alg: "(R U' R' U') (R U R') U2 (R U' R')", v: 394 },
+      { id: 'fb6', name: '꺼낸 다음 2번으로', tip: '꺼냈을 때 윗면 색이 다르면 2번으로 만들어요.', alg: "(R U R' U') (R U' R') U2 (F' U' F)", v: 414 }] },
+      { lv: '중급반', name: '백슬롯에 기본형 넣기', v: 667, cases: [
+      { id: 'fm1', name: '1번을 뒤 오른쪽에', tip: '큐브를 돌려 잡지 않고 뒤쪽 빈자리를 들어 올려 바로 넣어요. 맞은 조각이 뒤로 가니 다음 조각을 찾기 쉬워요.', alg: "R' U R", v: 667 }, { id: 'fm2', name: '1번을 뒤 왼쪽에', tip: '왼손으로 뒤쪽 빈자리를 들어 올려요.', alg: "L U' L'", v: 667 },
+      { id: 'fm3', name: '2번을 뒤 오른쪽에', tip: '앞에서 하던 2번을 앞뒤만 바꿔서 해요.', alg: "R' U' R", v: 696 }, { id: 'fm4', name: '2번을 뒤 왼쪽에', tip: '왼손으로 하는 모양이에요.', alg: "L U L'", v: 696 },
+      { id: 'fm5', name: '3번을 뒤쪽에', tip: '모서리를 옆 색에 맞춰 숨기고, 꼭짓점을 데려와 되돌리면 1번이에요. 그대로 뒤쪽에 넣어요.', alg: "(R' U' R) (U' R' U R)", v: 739 }] },
+      { lv: '중급반', name: '꺼내면서 기본형 만들기', v: 777, cases: [
+      { id: 'fm6', name: '꼭짓점이 제자리에 있어요', tip: '초보 3단계처럼 꺼내도 되지만, 모서리를 미리 맞춰 두면 꺼내면서 바로 2번이 돼요.', alg: "(U R U R') U' (F' U' F)", v: 781 },
+      { id: 'fm7', name: '꼭짓점이 돌아간 채 끼었어요', tip: '무작정 꺼내지 말고 모서리를 먼저 맞춰 둬요. 꺼내는 순간 2번이 돼요.', alg: "(R U R' U') (R U R')", v: 843 },
+      { id: 'fm8', name: '모서리가 2층에 끼었어요', tip: '꼭짓점을 먼저 옮겨 놓고 모서리를 꺼내면, 꺼내자마자 1번이 돼요. 돌리는 횟수가 가장 적은 방법이에요.', alg: "(U' R U' R') U2 (R U' R')", v: 884 },
+      { id: 'fm9', name: '기본기 세 번으로 풀리는 모양', tip: '외워서 하던 세 번을 천천히 보면서, 꺼낼 때 두 조각이 어떻게 짝이 되는지 확인해요.', alg: F2L[32], v: 904 },
+      { id: 'fm10', name: '꼭짓점을 먼저 넣고 꺼내기', tip: '빈자리를 들어 올려 꼭짓점을 먼저 넣어 둬요. 모서리를 옮긴 다음 다시 꺼내면 짝이 돼서 나와요.', alg: F2L[23], v: 987 }] },
+      { lv: '중급반', name: '엣지(모서리)를 숨겨서 만들기', v: 1011, cases: [
+      { id: 'fm11', name: '붙어 있고 흰색이 위를 봐요', tip: '꼭짓점 대신 모서리를 숨겨요. 꼭짓점을 반 바퀴 옮기고 되돌리면 2번이에요.', alg: "(R U2 R') U' (R U R')", v: 1011 },
+      { id: 'fm12', name: '같은 모양을 뒤쪽 빈자리로', tip: '큐브를 돌려 잡지 않고 뒤쪽 빈자리에 모서리를 숨겼다가, 그대로 뒤에 넣어요.', alg: "(R' U2 R) U (R' U' R)", v: 1031 },
+      { id: 'fm13', name: '붙어 있고 윗면 색이 같아요', tip: '떼었다가 다시 붙이는 것보다, 모서리를 숨기고 꼭짓점을 한 칸만 옮기는 쪽이 훨씬 짧아요.', alg: "(R U' R') U2 (F' U' F)", v: 1054 }] },
+      { lv: '고급반', name: '채워진 슬롯 활용하기', v: 2000, cases: [
+      { id: 'fh1', name: '맞은 칸을 빈자리처럼 쓰기', tip: '이미 맞은 뒤쪽 칸을 잠깐 빌려 꼭짓점을 숨겨요. 올리면서 바로 넣고, 빌린 쌍도 이어서 되돌려요.', alg: "(R' U2) (R2 U) (R2 U R)", v: 2000 }] },
+      { lv: '고급반', name: '백슬롯에서 바로 만들기', v: 2074, cases: [
+      { id: 'fh2', name: '1번으로 만들어 뒤에 넣기', tip: '뒤쪽 빈자리에 꼭짓점을 숨기고, 모서리를 옮긴 다음 그대로 뒤에 넣어요.', alg: "(U R' U2 R) U2 (R' U R)", v: 2074 },
+      { id: 'fh3', name: '모서리를 숨겨 뒤에 넣기', tip: '왼쪽 뒤 빈자리에 모서리를 숨기고 반 바퀴 옮긴 다음 되돌려요. 큐브를 돌려 잡지 않아요.', alg: "(L U2 L') U' (L U L')", v: 2110 },
+      { id: 'fh4', name: '꼭짓점을 먼저 넣고 꺼내기', tip: '뒤쪽 빈자리에 꼭짓점을 먼저 넣어 두고, 모서리를 옮긴 다음 꺼내면 1번이 돼요.', alg: "U' (R' U R U) (R' U R U') (R' U R)", v: 2130 },
+      { id: 'fh5', name: '뒤에 낀 모서리 꺼내기', tip: '모서리를 꺼낼 때 위로 올라올 색을 보고 꼭짓점을 미리 옮겨 둬요. 짝이 된 채로 나와요.', alg: "(U R' U R) U2 (R' U R)", v: 2150 }] },
+      { lv: '고급반', name: '큐브 돌려 잡기 줄이기', v: 2184, cases: [
+      { id: 'fh6', name: '뒤에 낀 꼭짓점 꺼내기', tip: '큐브를 돌려 잡지 않고 뒤쪽에서 바로 꺼내도 2번으로 나와요.', alg: "(R' U' R U) (R' U' R)", v: 2184 },
+      { id: 'fh7', name: '돌려 잡는 대신 d', tip: '꺼낸 다음 큐브를 돌려 잡지 않고 아래 두 겹(d, 영상 표기 Dw)을 돌려요. 뒤쪽 빈자리에 1번으로 만들어 넣어요.', alg: "(R U' R') d (R' U2 R) U2 (R' U R)", v: 2214 },
+      { id: 'fh8', name: "F'로 꺼내기", tip: "F'를 하면 2번 모양이 돼요. 그대로 넣으면 쌍이 십자가 조각과 함께 나오니, 십자가 조각을 아래로 넣는다고 생각하며 되돌려요.", alg: "U' F' (R U R' U') (R' F R)", v: 2235 },
+      { id: 'fh9', name: '앞면으로 꺼내기', tip: '꼭짓점이 제자리에 있을 때 앞면으로 꺼내면 바로 1번이 돼요. 영상의 고급 예제에 자주 나와요.', alg: F2L[25], v: 2349 }] },
+      { lv: '고급반', name: '엣지 컨트롤', v: 2280, cases: [
+      { id: 'fh10', name: '슬레지해머로 넣기', tip: '마지막 쌍을 이렇게 넣으면 윗면 모서리 두 개가 함께 뒤집혀요. 그냥 넣으면 점 모양이 될 것 같을 때 써요.', alg: "U (R' F R F')", v: 2280 }] },
+      { lv: '41개 목록', name: '바로 넣기', v: 53, like: 1, cases: pick('f2l', F2L, rng(1, 4)) }, { lv: '41개 목록', name: '떨어져 있음', v: 187, like: 1, cases: pick('f2l', F2L, [...rng(5, 10), ...rng(19, 22)]) }, { lv: '41개 목록', name: '붙어 있음', v: 292, like: 1, cases: pick('f2l', F2L, [...rng(11, 18), 23, 24]) },
+      { lv: '41개 목록', name: '꼭짓점이 아래에 끼어 있음', v: 777, like: 1, cases: pick('f2l', F2L, rng(25, 30)) }, { lv: '41개 목록', name: '모서리가 2층에 끼어 있음', v: 875, like: 1, cases: pick('f2l', F2L, rng(31, 36)) }, { lv: '41개 목록', name: '둘 다 끼어 있음', v: 387, like: 1, cases: pick('f2l', F2L, rng(37, 41)) }],
+    lvs: { 기초반: '빈자리를 써서 떼고, 숨기고, 기본형으로 만드는 법이에요.', 중급반: '돌리는 횟수를 줄이는 법이에요. 뒤쪽 빈자리(백슬롯)와 꺼내는 순서를 써요.', 고급반: '큐브를 돌려 잡지 않고 이어서 넣는 법이에요.', '41개 목록': '영상에는 없는, 번호로 정리한 표준 공식이에요. 막히는 모양을 찾아볼 때 써요.' },
+    more: { 기초반: [445, '기초반 예시 풀이는 강의용 큐브로 풀어서 섞는 공식이 화면에 없어요. 이 부분은 영상으로 봐요.'], 중급반: [1075, '강의용 큐브로 푸는 중급반 예시도 있어요. 이것도 섞는 공식이 없어서 영상으로 봐요.'] },
+    ex: [{ lv: '중급반', name: '영상 예제: 중급 8개', note: '노란색 위, 초록색 앞에서 섞으면 크로스는 이미 맞아 있어요. 영상 순서대로 한 쌍씩 넣고, 보는 각도와 앞에 두는 면도 영상과 같아요. 지금 맞출 두 조각에는 점이 찍혀 있어요.', list: [
+      [1428, "F' U2 L' B2 U2 R D2 L D2 U2 L' R2 D2 F D' R2 B D2 U R' B", "", [
+        ["U2 R U' R' U' R U' R' y R U' R'", "꼭짓점을 빈자리에 먼저 넣어 두고 모서리를 옮겨요. 다시 꺼내면 짝이 돼서 나와요. 큐브를 돌려 잡고 1번으로 넣어요.", 1455],
+        ["U2 L' U L U L' U L U R' U R", "방금과 좌우만 바뀐 모양이에요. 똑같이 꼭짓점을 먼저 넣었다가 꺼내고, 뒤쪽 빈자리에 넣어요.", 1484],
+        ["y2 U' R U' R' U2 R' U' R", "모서리가 2층에 끼어 있어요. 꼭짓점을 맞춰 두고 꺼내면 2번으로 나와요. 뒤쪽 빈자리에 넣어요.", 1509],
+        ["U2 R U2 R' U y L' U' L", "꼭짓점을 숨기고 모서리를 반 바퀴 옮긴 다음 되돌리면 2번이에요. 큐브를 돌려 잡고 넣어요.", 1568]]],
+      [1577, "R' F U' R U' L F L D2 L2 D2 B L2 F2 B D2 B2", "", [
+        ["y' L' U L U' L' U L U' L' U L", "윗면에 짝이 될 조각이 없어요. 모서리를 꺼내면서 꼭짓점을 그 자리에 숨기고, 모서리를 옮긴 다음 꺼내면 짝이 돼요.", 1586],
+        ["U2 R U2 R2 U' R", "꼭짓점을 숨기고 모서리를 반 바퀴 옮겨요. 되돌리던 손을 멈추지 말고 그대로 뒤쪽 빈자리에 넣어요.", 1611],
+        ["U R U' R' U' L U L'", "꼭짓점을 숨기고 모서리를 한 칸 옮기면 2번이에요. 뒤쪽 빈자리에 넣어요.", 1633],
+        ["U' R U' R' U' y L' U L", "꼭짓점은 이미 제자리에 있어요. 초보 3단계처럼 모서리를 반대쪽으로 보내고 꺼내면 바로 1번이 돼요.", 1652]]],
+      [1662, "R' B2 R2 D U2 B2 D B2 L2 U L2 R2 F2 B' D R2 D2 B' R' B R2", "", [
+        ["U' R U' R' U' R U' R' U' L U' L'", "꼭짓점을 빈자리에 먼저 넣고, 모서리를 옮겨 온 다음 다시 꺼내면 짝이 돼요. 뒤쪽 빈자리에 넣어요.", 1674],
+        ["U L' U L y R U R'", "모서리를 빈자리에 숨기고 꼭짓점을 한 칸 옮긴 다음 되돌리면 2번이에요.", 1696],
+        ["y' U R U' R' U' R U' R' U R U' R'", "꼭짓점을 먼저 넣었다가 꺼내면서 짝을 지어요. 그대로 한 칸 돌려 1번으로 넣어요.", 1715],
+        ["U2 y' R U' R' U2 y L' U' L", "큐브를 돌려 잡고 모서리를 숨겨요. 꼭짓점을 한 칸 옮기고 되돌리면 2번이에요. 다시 돌려 잡고 넣어요.", 1731]]],
+      [1744, "U' F' L B2 R2 D' B2 R' D2 F' D2 F' R2 F R2 U2 B D2 B2 R", "", [
+        ["U R U2 R2 U' R", "꼭짓점을 숨기고 모서리를 반 바퀴 옮겨요. 되돌리면서 이어서 넣으면 돌리는 횟수가 줄어요.", 1752],
+        ["U2 L U L'", "이미 2번 모양이에요. 반 바퀴 돌려 뒤쪽 빈자리에 넣어요.", 1773],
+        ["y' U2 R' U2 R2 U R'", "큐브를 돌려 잡고, 이번에는 뒤쪽 빈자리에 꼭짓점을 숨겨요. 모서리를 반 바퀴 옮기고 이어서 넣어요.", 1784],
+        ["U y R U2 R' U y L' U' L", "꼭짓점을 숨기고 모서리를 반 바퀴 옮긴 다음 되돌리면 2번이에요. 한 번 더 돌려 잡고 넣어요.", 1803]]],
+      [1815, "L2 B' L2 B2 U2 R2 F R2 B U2 F' U' B2 F2 U R B2 U' R' F2", "", [
+        ["U L' U L U L' U L U R' U R", "꼭짓점을 먼저 넣고 모서리를 옮긴 다음 다시 꺼내면 짝이 돼요. 뒤쪽 빈자리에 넣어요.", 1825],
+        ["U2 y' R' U' R U' R' U R", "큐브를 돌려 잡고 뒤쪽 빈자리에 모서리를 숨겨요. 꼭짓점을 한 칸 옮기고 되돌리면 짝이 돼요.", 1841],
+        ["R U2 R' U2 L' U' L", "꼭짓점을 숨기고 모서리를 반 바퀴 옮기면 2번이에요. 왼쪽 빈자리에 넣어요.", 1852],
+        ["y U2 L' U2 L U2 L' U' L", "꼭짓점이 돌아간 채 끼어 있어요. 바로 꺼내면 뒤집히니, 모서리를 먼저 맞춰 두고 꺼내서 2번으로 만들어요.", 1862]]],
+      [1873, "F D2 B2 U F R' F' R U2 D2 F' B' L2 B' U2 B' D2 R2 F' D2", "", [
+        ["L U' L' y U' L' U L", "모서리 바로 위에 꼭짓점이 있어서, 꺼내기만 하면 짝이 돼요. 1번으로 넣어요.", 1880],
+        ["U' R U' R' U' R U' R' U R U' R'", "꼭짓점을 먼저 넣고 모서리를 옮긴 다음 꺼내서 짝을 지어요. 1번으로 넣어요.", 1888],
+        ["y R U' R' U2 y L' U' L U' L' U L", "두 조각이 모두 잘못 끼어 있어요. 꺼내면 흰색이 위를 보는 3번이 돼요. 모서리를 옆 색에 맞춰 숨기고 짝을 지어 넣어요.", 1902],
+        ["R U R' U2 y L' U L", "꺼내기만 하면 짝이 돼서 나와요. 반 바퀴 돌려 1번으로 넣어요.", 1917]]],
+      [1923, "F' U' L2 F2 D' B2 L2 U R2 U L2 D B2 F' L2 R B U2 R' U", "", [
+        ["U R U R' U R U' R'", "흰색이 위를 보는 3번이에요. 모서리를 옆 색에 맞춰 숨기고, 꼭짓점을 데려와 짝을 지은 다음 넣어요.", 1927],
+        ["y' R U' R' U y' R' U2 R U' y L' U L", "모서리가 뒤집힌 채 끼어 있어요. 꺼낸 다음 꼭짓점을 숨기고 모서리를 옮겨 1번으로 만들어요.", 1935],
+        ["y L' U L U2 L' U L", "꼭짓점이 딱 맞는 자리에 있어서, 모서리를 꺼내기만 하면 짝이 돼요. 반 바퀴 돌려 1번으로 넣어요.", 1946],
+        ["y U2 R U' R' U2 R U' R'", "꼭짓점을 먼저 옮겨 놓고 모서리를 꺼내면 짝이 돼서 나와요. 반 바퀴 돌려 1번으로 넣어요.", 1955]]],
+      [1962, "B U2 R U R B2 U R2 U2 B' R2 U2 B' R2 B U R2", "초록·빨강 쌍은 이미 맞아 있어서 세 쌍만 풀어요.", [
+        ["y L' U L U2 y L U L'", "큐브를 돌려 잡고 모서리를 숨겨요. 꼭짓점을 한 칸 옮기고 되돌리면 2번이에요. 한 번 더 돌려 잡고 넣어요.", 1971],
+        ["U y' R' U' R", "이미 2번 모양이에요. 색을 맞추고 다시 돌려 잡아 뒤쪽 빈자리에 넣어요.", 1985],
+        ["R U' R' U R U' R' U R U' R'", "모서리는 이미 제자리에 있어요. 꼭짓점을 넣으면서 모서리를 꺼내고, 모서리를 옮긴 다음 다시 꺼내서 짝을 지어 넣어요.", 1990]]]] },
+      { lv: '고급반', name: '영상 예제: 고급 4개', note: '중급 예제와 똑같이 섞어요. 돌려 잡는 횟수를 줄이려고 앞면(F)과 d를 쓰는 것을 눈여겨봐요.', list: [
+      [2322, "R U2 B2 D' U F2 D R2 D L2 B L2 B' D L' D' L D'", "", [
+        ["U R U R' U2 R' U' R", "꺼낼 때 2번이 되게 모서리를 먼저 맞춰요. 큐브를 돌려 잡지 않고 뒤쪽 빈자리에 넣어요.", 2331],
+        ["U2 R U2 R' U L U L'", "모서리를 빈자리에 숨기고 꼭짓점을 반 바퀴 옮겨 2번을 만들어요. 이번에도 뒤쪽에 넣어요.", 2338],
+        ["U2 F U' F' U' L' U L", "꼭짓점이 제자리에 있어요. 앞면(F)으로 꺼내면 짝이 돼서, 큐브를 돌려 잡지 않고 바로 넣어요.", 2349],
+        ["U R U2 R' U2 R U' R'", "꼭짓점을 숨기고 모서리를 반 바퀴 옮겨 짝을 지어요. 반 바퀴 돌려 1번으로 넣어요.", 2360]]],
+      [2366, "B2 L2 U2 B2 R U2 L U2 R' B2 R U R' B2 U2 B' L2 B' U' B2", "", [
+        ["U' R U R' L U' L'", "꼭짓점을 숨기고 모서리를 한 칸 옮기면 1번이에요. 곧바로 뒤쪽 빈자리에 넣어요.", 2370],
+        ["U' L' U L U R' U R", "꼭짓점이 끼어 있어요. 모서리를 맞춰 두고 꺼내면 짝이 돼서 나와요. 뒤쪽에 넣어요.", 2375],
+        ["U2 F' U' F U' L' U L", "앞면으로 꼭짓점을 숨기고 모서리를 한 칸 옮겨 짝을 지어요. 앞면을 쓰면 큐브를 돌려 잡지 않아도 돼요.", 2380],
+        ["F' U' F U2 y L' U L", "앞면으로 한 번 더 짝을 지은 다음, 이번에는 큐브를 돌려 잡고 넣어요.", 2388]]],
+      [2394, "D L2 U2 F2 D' L2 B2 U2 F2 L' D U' F2 L' R2 F' D' L'", "", [
+        ["d R' U' R", "이미 2번 모양이에요. 큐브를 돌려 잡는 대신 아래 두 겹(d, 영상 표기 Dw)을 돌려 자리를 맞추고 뒤쪽에 넣어요.", 2397],
+        ["U2 L' U L R U R'", "모서리가 뒤집힌 채 끼어 있어요. 꼭짓점을 맞춰 두고 꺼내면 2번이 돼서, 이어서 바로 넣어요.", 2402],
+        ["L' U L2 U L'", "꼭짓점을 숨기고 모서리를 한 칸 옮긴 다음, 되돌리던 손으로 이어서 넣어요.", 2409],
+        ["U2 F' U' L' U L F L' U L", "흰색이 위를 보는 모양이에요. 영상 화면에도 F' U' L' U L F라고 나와요. 이 여섯 동작이면 짝이 되고, 1번으로 넣으면 끝이에요.", 2415]]],
+      [2426, "U2 F L2 U2 B' R2 F L2 B' U2 F2 R2 L D' L2 D B' U2 L2 F R'", "", [
+        ["U' R U' R' U' L U L'", "꼭짓점을 숨기고 모서리를 한 칸 옮기면 2번이에요. 뒤쪽 빈자리에 넣어요.", 2427],
+        ["U L' U L U2 y L U L'", "모서리를 숨기고 꼭짓점을 한 칸 옮기면 2번이에요. 큐브를 돌려 잡고 뒤쪽에 넣어요.", 2432],
+        ["L' U' L U2 L' U L", "꼭짓점을 숨기고 모서리를 한 칸 옮겨 짝을 지어요. 반 바퀴 돌려 1번으로 넣어요.", 2442],
+        ["F' U F U2 R U R'", "앞면으로 모서리를 숨기고 꼭짓점을 한 칸 옮겨 2번을 만들어요. 큐브를 돌려 잡지 않고 끝나요.", 2447]]]] }] },
+  { id: 'c4', name: '2-Look OLL', mask: 'oll', goal: 'oll', view: 'top', from: '초보 4·7단계를 대신해요', v: [YT.oll, 0],
+    text: '윗면을 모두 노란색으로 만들어요. 57개를 한꺼번에 외우지 않고 십자가 3개, 꼭짓점 7개로 나눠 두 번에 끝내요. 이 10개로 어떤 모양이든 풀려요. 공식은 보고 있는 영상과 똑같아요.',
+    groups: [{ name: '첫 번째: 노란 십자가', cases: [
+      { id: 'e1', name: '일자', tip: '가로로 놓아요. 초보 4단계 공식 그대로예요.', alg: "F (R U R' U') F'", mask: 'olle', goal: 'ycross', v: 78 },
+      { id: 'e2', name: 'ㄴ자', tip: '노란 조각을 앞쪽과 오른쪽에 놓아요. 대문자 F만 소문자 f로 바뀌고, 한 번에 십자가가 돼요.', alg: "f (R U R' U') f'", mask: 'olle', goal: 'ycross', v: 90 },
+      { id: 'e3', name: '점', tip: '영상 화면 자막은 잘못 올라간 것이고, 이 공식이 설명란에서 고친 공식이에요.', alg: "F (R U R' U') S (R U R' U') f'", mask: 'olle', goal: 'ycross', v: 108 }] },
+      { name: '두 번째: 꼭짓점 노란색', cases: pick('oll', OLL, [21, 22, 26, 27, 24, 23, 25], OLL_NAME, OLL_TIP) }] },
+  { id: 'c5', name: '2-Look PLL', mask: 'all', goal: 'all', view: 'pll', from: '초보 5·6단계를 대신해요', v: [YT.pll, 0],
+    text: '옆면 헤드라이트(양쪽 꼭짓점 색이 같은 면)를 세요. 하나도 없으면 Y, 하나면 Jb, 네 면 모두면 모서리로 넘어가요. 6개로 끝나고, 공식은 보고 있는 영상과 똑같아요.',
+    groups: [{ name: '첫 번째: 꼭짓점 자리', note: '화살표 양 끝의 두 꼭짓점이 서로 자리를 바꿔요. 회색 모서리는 두 번째에서 맞추니 지금은 안 봐도 돼요.', cases: pick('pll', PLL, ['Jb', 'Y'], PLL_NAME, PLL_TIP).map(c => ({ ...c, mask: 'pcor' })) }, { name: '두 번째: 모서리 자리', note: '화살표는 모서리 조각이 가야 할 자리예요. 양쪽 화살표는 둘이 서로 바꾼다는 뜻이에요.', cases: pick('pll', PLL, ['H', 'Z', 'Ua', 'Ub'], PLL_NAME, PLL_TIP) }] },
+  { id: 'c6', name: 'OLL 57개', mask: 'oll', goal: 'oll', view: 'top', from: '2-Look OLL이 편해진 다음에',
+    text: '한 번에 윗면을 노랗게 만들어요. 영상 5편의 공식과 순서 그대로 30개를 넣었어요. 십자가가 된 7개는 2-Look에서 이미 배운 것이고, 영상에 없는 20개는 맨 아래에 표준 공식으로 모았어요. 아직 모르는 모양은 2-Look으로 풀면 돼요.',
+    groups: [...looks('oll', LOOK_OLL), { name: '십자가가 된 모양 (2-Look에서 배운 7개)', v: [YT.oll, 128], cases: pick('oll', OLL, [21, 22, 26, 27, 24, 23, 25], OLL_NAME, OLL_TIP) },
+      ...[['꼭짓점이 된 모양', [28, 57]], ['번개', [39, 40]], ['나이트', [13, 14, 15, 16]], ['일자', [51, 52, 55, 56]], ['점', [1, 2, 3, 4, 17, 18, 19, 20]]].map(([name, ids]) => ({ name: `영상에 없는 표준 공식: ${name}`, cases: pick('oll', OLL, ids, OLL_NAME, OLL_TIP) }))] },
+  { id: 'c7', name: 'PLL 21개', mask: 'all', goal: 'all', view: 'pll', from: '2-Look PLL이 편해진 다음에',
+    text: '한 번에 윗줄 자리를 모두 맞춰요. 영상 8편의 공식과 순서 그대로예요. 화살표는 조각이 가야 할 자리이고, 양쪽 화살표는 둘이 서로 바꾼다는 뜻이에요. 헤드라이트는 양쪽 꼭짓점 색이 같은 면, 두 칸 블럭은 같은 색이 나란히 붙은 두 칸이에요.',
+    groups: looks('pll', LOOK_PLL, ' 펌') },
+];
+/* 전체 기호 — 배우는 순서가 아니라 찾아보는 표 */
+const SYMS = [
+  ['한 겹 돌리기', '그 면을 마주 봤을 때 시계 방향이에요.', { R: ['오른쪽 면', 'Right'], L: ['왼쪽 면', 'Left'], U: ['윗면', 'Up'], D: ['아랫면', 'Down'], F: ['앞면', 'Front'], B: ['뒷면', 'Back'] }],
+  ['가운데 겹 돌리기', '바깥 면은 그대로 두고 사이에 낀 겹만 돌려요.', { M: ['세로 가운데 겹', 'L과 같은 방향'], S: ['앞뒤 사이 겹', 'F와 같은 방향'], E: ['가로 가운데 겹', 'D와 같은 방향'] }],
+  ['두 겹 함께 돌리기', '소문자는 바깥 면과 바로 안쪽 겹을 함께 돌려요. 1-Look 영상에는 Rw처럼 w를 붙여 나와요. r과 Rw는 같은 뜻이에요.', { r: ['오른쪽 두 겹', '영상 표기 Rw'], l: ['왼쪽 두 겹', '영상 표기 Lw'], u: ['위쪽 두 겹', '영상 표기 Uw'], d: ['아래쪽 두 겹', '영상 표기 Dw'], f: ['앞쪽 두 겹', '영상 표기 Fw'], b: ['뒤쪽 두 겹', '영상 표기 Bw'] }],
+  ['큐브 통째로 돌려 잡기', '조각은 하나도 안 섞이고 잡는 방향만 바뀌어요.', { x: ['앞면이 위로 가게', 'R과 같은 방향'], y: ['오른쪽 면이 앞으로 오게', 'U와 같은 방향'], z: ['윗면이 오른쪽으로 가게', 'F와 같은 방향'] }]];
+// 여러 공식에 들어 있는 손기술. 6번 하면 처음으로 돌아온다
+const HANDS = [['오른손 기본기', "R U R' U'", '초보 2단계에서 쓰던 그 공식이에요. OLL과 PLL 곳곳에 들어 있어요.'], ['왼손 기본기', "L' U' L U", '오른손 기본기를 거울에 비춘 모양이에요.'],
+  ['슬레지해머', "R' F R F'", 'F2L과 OLL에서 조각을 뒤집을 때 자주 써요.'], ['쑨(Sune)', "R U R' U R U2 R'", '초보 5단계 공식에서 마지막 U만 뺀 것이에요.']];
+const MARKS = [["R'", '작은따옴표는 반대 방향이에요. 프라임이라고 읽어요.'], ['R2', '숫자 2는 같은 쪽으로 두 번, 곧 반 바퀴예요.'], ["(R U R' U')", '괄호는 돌리는 동작이 아니라, 외우기 좋게 묶은 표시예요.'], ["d'", "두 겹도 똑같이 '와 2를 붙여요."]];
+</script>
+<script id="app">
+/* 4) 저장소 — 이 기기에만 남는다. 막혀 있어도 앱은 그대로 돈다 */
+const KEY = 'cube_trainer_v1', VER = document.querySelector('meta[name=app-version]').content;
+const save = Object.assign({ v: 1, track: 'b', view: 'learn', at: {}, show: { b: 'word', c: 'sym' }, speed: { b: 850, c: 480 }, sound: true, learn: {}, alt: {}, solves: { b: [], c: [] }, lapOn: false, hide: false }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* 저장이 막힌 브라우저 */ } };
+const $ = id => document.getElementById(id), steps = () => save.track === 'b' ? BASIC : CFOP;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+/* 5) 소리 (파일 없이) */
+const Sound = (() => { let ctx = null;
+  const tone = (f, d, w, v) => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); const t = ctx.currentTime + w, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .03); } catch { /* 소리를 못 쓰는 곳 */ } };
+  return { tick: () => save.sound && tone(330, .07, 0, .1), done: () => save.sound && [523, 659, 784].forEach((f, i) => tone(f, .2, i * .1, .12)), win: () => save.sound && [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, i * .12, .15)) }; })();
+
+/* 6) 그리기 — 돌아가는 층을 기준으로 세 겹으로 나눠 먼 겹부터 그리면 가려짐이 항상 맞다 */
+const COL = { U: [255, 213, 0], D: [247, 247, 243], F: [0, 158, 74], B: [10, 82, 214], R: [255, 122, 0], L: [208, 28, 40] }, GRAY = [139, 145, 155], CAM = 9, HOME = { yaw: -.56, pitch: .52 };
+// 영상 예제는 강의 화면과 같은 각도로 본다. 영상 장면에서 잰 가운데 값: 크로스 37도, F2L 55도로 내려다보고 옆으로는 거의 돌리지 않는다
+const VIDEO = { c2: { yaw: -.1, pitch: .64 }, c3: { yaw: -.1, pitch: .96 } };
+const MASK = { all: () => true, cross: (q, k) => k === 1 || (k === 2 && q.p[1] === -1), first: (q, k) => k === 1 || q.p[1] === -1, two: (q, k) => k === 1 || q.p[1] < 1,
+  olle: (q, k) => MASK.two(q, k) || (q.f === 'U' && k === 2), oll: (q, k) => MASK.two(q, k) || q.f === 'U', yedge: (q, k) => MASK.two(q, k) || k === 2,
+  pcor: (q, k) => MASK.oll(q, k) || k === 3 };
+// mask가 함수면 자리(i)를 보고 정한다 (기호 표에서 돌아가는 겹만 색칠할 때)
+const shown = (s, i, mask) => (typeof mask === 'function' ? mask(i) : MASK[mask](Cube.S[s[i]], Cube.kind(s[i]))) ? Cube.S[s[i]].f : null;
+const ROUND = [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j], n) => [0, 1, 2, 3].map(k => { const t = (n + 2 + k / 3) * Math.PI / 2; return [i * .7 + Math.cos(t) * .3, j * .7 + Math.sin(t) * .3]; })), SQUARE = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+const spin = (p, ax, a) => { const o = p.slice(), b = (ax + 1) % 3, c = (ax + 2) % 3, C = Math.cos(a), S = Math.sin(a); o[b] = p[b] * C - p[c] * S; o[c] = p[b] * S + p[c] * C; return o; };
+const CALM = matchMedia('(prefers-reduced-motion: reduce)');
+// next = 다음에 할 동작. 도는 겹의 옆면 바탕(검은 부분)을 분홍으로 칠한다. 조각 뒤에 깔리므로 둥근 모서리까지 딱 맞는다
+const BODY = [22, 24, 30], PINK = [255, 47, 134];
+function scene(s, mask, view, size, turn, hot, next) {
+  const { S } = Cube, sy = Math.sin(view.yaw), cy = Math.cos(view.yaw), sp = Math.sin(view.pitch), cp = Math.cos(view.pitch), cam = [-cp * sy * CAM, sp * CAM, cp * cy * CAM], k = size / 5.7;
+  const P = p => { const x = cy * p[0] + sy * p[2], z1 = -sy * p[0] + cy * p[2], y = cp * p[1] - sp * z1, z = sp * p[1] + cp * z1, f = k * CAM / (CAM - z); return [x * f, -y * f]; };
+  const ax = turn ? turn.ax : next ? next.ax : 1, lit = l => next && next.ly.length < 3 && next.ly.includes(l), out = [];
+  for (const l of [-1, 0, 1].sort((a, b) => Math.abs(cam[ax] - b) - Math.abs(cam[ax] - a))) {
+    const a = turn && turn.ly.includes(l) ? turn.ang : 0, T = p => a ? spin(p, ax, a) : p;
+    const face = (n, c, hu, hv, u, v, rgb, w, on) => { const N = T(n), q = T(c); if (N.reduce((t, x, i) => t + x * (cam[i] - q[i]), 0) <= 0) return;
+      const light = rgb === PINK ? 1 : .8 + .2 * Math.max(0, N[1] * .75 + (N[0] * -sy + N[2] * cy) * .55 * cp + .15), pts = (w ? SQUARE : ROUND).map(([i, j]) => P(T(c.map((x, d) => x + u[d] * hu * i + v[d] * hv * j))));
+      out.push({ pts, fill: `rgb(${rgb.map(x => Math.round(x * Math.min(1, light)))})`, w: w * k, on, k }); };
+    for (let d = 0; d < 3; d++) for (const g of [1, -1]) { const n = [0, 0, 0]; n[d] = g; const u = [0, 0, 0], v = [0, 0, 0]; let c = [0, 0, 0]; c[ax] = l;
+      if (d === ax) { u[(ax + 1) % 3] = 1; v[(ax + 2) % 3] = 1; c[ax] = l + g * .5; face(n, c, 1.5, 1.5, u, v, BODY, .02); }
+      else { u[ax] = 1; v[3 - ax - d] = 1; c[d] = g * 1.5; face(n, c, .5, 1.5, u, v, lit(l) ? PINK : BODY, .02); }
+      S.forEach((q, i) => { if (q.p[ax] !== l || q.n[d] !== g) return; const f = shown(s, i, mask), e = [0, 1, 2].filter(x => x !== d), U = [0, 0, 0], V = [0, 0, 0]; U[e[0]] = 1; V[e[1]] = 1; const on = hot && f && hot.has(S[s[i]].p.join()); face(n, q.p.map((x, j) => x + n[j] * .505), .44, .44, U, V, f ? COL[f] : GRAY, 0, on ? f : null); }); } }
+  // 다음 동작 화살표: 돌아갈 층의 옆면을 따라 보이는 두 면에 걸쳐 그린다
+  const arrow = m => { const c = m.ly.reduce((t, x) => t + x, 0) / m.ly.length, sides = [0, 1, 2].filter(d => d !== m.ax).flatMap(d => [1, -1].map(g => { const n = [0, 0, 0]; n[d] = g; return n; })).filter(n => n.reduce((t, x, i) => t + x * cam[i], 0) > 1.7);
+    const g = Math.sign(m.q); let A = sides.find(n => sides.some(o => o.join() === Cube.rot(n, m.ax, g).join())), pts = []; if (!A) A = sides[0]; if (!A) return null; const B = Cube.rot(A, m.ax, g).map(x => x || 0), two = sides.some(o => o.join() === B.join());
+    const at = (F, G, t) => P(F.map((x, i) => x * 1.62 + G[i] * t + (i === m.ax ? c : 0)));
+    for (let t = -1.1; t <= (two ? 1.62 : 1); t += .17) pts.push(at(A, B, t)); if (two) for (let t = 1.6; t >= -.75; t -= .17) pts.push(at(B, A, t)); return { pts, w: k * (m.ly.length > 1 ? .34 : .24), twice: Math.abs(m.a) === 2 }; };
+  // 큐브를 가리지 않는 안내: at·dir = 큐브 바깥에 놓을 화살표의 자리와 방향
+  const guide = m => { const g = Math.sign(m.q), on = [0, 1, 2].filter(d => d !== m.ax).flatMap(d => [1, -1].map(x => { const n = [0, 0, 0]; n[d] = x; return n; })).filter(n => n.reduce((t, x, i) => t + x * cam[i], 0) > 1.7), next = n => Cube.rot(n, m.ax, g).map(x => x || 0), has = n => on.some(o => o.join() === n.join());
+    const A = on.find(n => has(next(n))) || on[0]; if (!A) return null; const B = next(A), two = has(B), neg = n => n.map(x => -x || 0), pt = (F, G, t, h) => P(F.map((x, i) => x * 1.5 + G[i] * t + (i === m.ax ? h : 0)));
+    const mid = m.ly.reduce((t, x) => t + x, 0) / m.ly.length, end = (F, G, s) => { const p = pt(F, G, 1.5, mid), q = pt(F, G, 1.9, mid), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, d = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; return { p, d, s }; };
+    // 들어가는 쪽과 나오는 쪽 가운데 왼쪽·아래에 가까운 곳을 고른다. 오른쪽 위는 뒤에서 본 작은 큐브 자리다
+    const e = [end(A, neg(B), -1), two ? end(B, neg(A), 1) : end(A, B, 1)].sort((x, y) => (x.p[0] - x.p[1] * .5) - (y.p[0] - y.p[1] * .5))[0];
+    return { at: e.p, dir: e.d, into: e.s < 0, k, twice: Math.abs(m.a) === 2 }; };
+  return { out, arrow, guide };
+}
+const poly = (p, s) => `<polygon points="${p.pts.map(q => q.map(v => (v + s / 2).toFixed(1)).join()).join(' ')}" fill="${p.fill}"/>`;
+const iso = (s, mask) => `<svg viewBox="0 0 110 110" aria-hidden="true">${scene(s, mask, HOME, 110).out.map(p => poly(p, 110)).join('')}</svg>`;
+// 위에서 본 그림. 옆면은 납작하게, 화살표는 조각이 가야 할 자리
+function flat(s, mask, arrows) { const { at, S } = Cube, css = f => f ? `rgb(${COL[f]})` : `rgb(${GRAY})`, r = [-1, 0, 1], X = v => 55 + v * 25; let h = '';
+  const box = (x, y, w, t, f) => `<rect x="${x - w / 2}" y="${y - t / 2}" width="${w}" height="${t}" rx="3" fill="${css(f)}"/>`;
+  for (const x of r) for (const z of r) h += box(X(x), X(z), 22, 22, shown(s, at([x, 1, z], [0, 1, 0]), mask));
+  for (const v of r) h += box(X(v), 11, 22, 8, shown(s, at([v, 1, -1], [0, 0, -1]), mask)) + box(X(v), 99, 22, 8, shown(s, at([v, 1, 1], [0, 0, 1]), mask)) + box(11, X(v), 8, 22, shown(s, at([-1, 1, v], [-1, 0, 0]), mask)) + box(99, X(v), 8, 22, shown(s, at([1, 1, v], [1, 0, 0]), mask));
+  if (arrows) { // 윗줄을 통째로 돌린 만큼은 빼고, 자리가 가장 적게 바뀌는 쪽으로 그린다
+    const map = k => { const to = {}; for (const x of r) for (const z of r) { const q = S[s[at([x, 1, z], [0, 1, 0])]].p; let a = q[0], b = q[2]; for (let i = 0; i < k; i++) [a, b] = [b, -a || 0]; if (a !== x || b !== z) to[[x, z]] = [a, b]; } return to; };
+    const to = [0, 1, 2, 3].map(map).reduce((m, t) => Object.keys(t).length < Object.keys(m).length ? t : m);
+    for (const [a, b] of Object.entries(to)) { const [x, z] = a.split(',').map(Number); if (mask === 'pcor' && !(x && z)) continue; const both = String(to[b]) === a; if (both && String(b) < a) continue; const dx = b[0] - x, dz = b[1] - z, L = Math.hypot(dx, dz), i = .1 / L, j = 1 - .14 / L;
+      h += `<line x1="${X(x + dx * (both ? 1 - j : i))}" y1="${X(z + dz * (both ? 1 - j : i))}" x2="${X(x + dx * j)}" y2="${X(z + dz * j)}" stroke="#14161b" stroke-width="3.4" marker-end="url(#ah)"${both ? ' marker-start="url(#ah)"' : ''}/>`; } }
+  return `<svg viewBox="0 0 110 110" aria-hidden="true"><rect x="5" y="5" width="100" height="100" rx="8" fill="#14161b"/><defs><marker id="ah" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="2.9" markerHeight="2.9" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#14161b"/></marker></defs>${h}</svg>`; }
+const thumb = (s, mask, view) => view === 'iso' ? iso(s, mask) : flat(s, mask, view === 'pll');
+
+/* 7) 동작을 말과 그림으로 */
+const WORD = { R: ['오른쪽 위로', '오른쪽 아래로', '오른쪽 두 번'], L: ['왼쪽 아래로', '왼쪽 위로', '왼쪽 두 번'], U: ['윗줄 왼쪽으로', '윗줄 오른쪽으로', '윗줄 두 번'], D: ['아랫줄 오른쪽으로', '아랫줄 왼쪽으로', '아랫줄 두 번'], F: ['앞면 시계 방향', '앞면 반대 방향', '앞면 두 번'], B: ['뒷줄 왼쪽으로', '뒷줄 오른쪽으로', '뒷줄 두 번'],
+  M: ['가운데 줄 아래로', '가운데 줄 위로', '가운데 줄 두 번'], E: ['허리 줄 오른쪽으로', '허리 줄 왼쪽으로', '허리 줄 두 번'], S: ['앞뒤 사이 겹 시계 방향', '앞뒤 사이 겹 반대 방향', '앞뒤 사이 겹 두 번'], d: ['아래쪽 두 겹 오른쪽으로', '아래쪽 두 겹 왼쪽으로', '아래쪽 두 겹 두 번'], b: ['뒤쪽 두 겹 왼쪽으로', '뒤쪽 두 겹 오른쪽으로', '뒤쪽 두 겹 두 번'], r: ['오른쪽 두 겹 위로', '오른쪽 두 겹 아래로', '오른쪽 두 겹 두 번'], l: ['왼쪽 두 겹 아래로', '왼쪽 두 겹 위로', '왼쪽 두 겹 두 번'],
+  f: ['앞쪽 두 겹 시계 방향', '앞쪽 두 겹 반대 방향', '앞쪽 두 겹 두 번'], u: ['위쪽 두 겹 왼쪽으로', '위쪽 두 겹 오른쪽으로', '위쪽 두 겹 두 번'], x: ['큐브 통째로 위로', '큐브 통째로 아래로', '큐브 앞뒤로 뒤집기'], y: ['큐브 통째로 왼쪽으로', '큐브 통째로 오른쪽으로', '큐브 반 바퀴 돌리기'], z: ['큐브 오른쪽으로 눕히기', '큐브 왼쪽으로 눕히기', '큐브 옆으로 뒤집기'] };
+const word = m => (WORD[m.m] || [m.t, m.t, m.t])[m.a === 1 ? 0 : m.a === -1 ? 1 : 2];
+function icon(m) { const two = Math.abs(m.a) === 2, neg = m.q < 0, back = m.m === 'B', L = m.ly, up = back ? 6 : 3, ink = 'var(--hit,#14161b)', ar = 'var(--ar,#fff)'; let h = '';
+  for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) h += `<rect x="${x * 10 + 3}" y="${y * 10 + up}" width="8.6" height="8.6" rx="2" fill="var(--cell,#d5d7dc)"/>`;
+  if (back) return `<svg viewBox="0 0 35 38" aria-hidden="true">${h}<rect x="3" y="0" width="28.6" height="4.6" rx="2" fill="${ink}"/>${two ? `<text x="17.3" y="27" text-anchor="middle" font-size="20" font-weight="900" fill="${ink}">2</text>` : `<g${neg ? '' : ' transform="matrix(-1 0 0 1 34.6 0)"'}><path d="M8 13h13" stroke="${ink}" stroke-width="3.4" stroke-linecap="round"/><path d="M20 7.6 29 13l-9 5.4z" fill="${ink}"/></g>`}</svg>`;
+  if (m.ax === 2 && 'Sfb'.includes(m.m)) { const g = z => L.includes(z) ? ink : 'var(--cell,#d5d7dc)'; h = h.replace(/y="([\d.]+)"/g, (_, y) => `y="${+y + 9}"`).replace(/var\(--cell,#d5d7dc\)/g, L.includes(1) ? ink : '$&');
+    const c = L.includes(1) ? ar : ink; return `<svg viewBox="0 0 35 44" aria-hidden="true"><rect x="3" y="0" width="28.6" height="4.6" rx="2" fill="${g(-1)}"/><rect x="3" y="5.8" width="28.6" height="4.6" rx="2" fill="${g(0)}"/>${h}${two ? `<text x="17.3" y="33.5" text-anchor="middle" font-size="20" font-weight="900" fill="${c}">2</text>` : `<g transform="translate(0 9)${(m.m === 'b' ? !neg : neg) ? '' : ' matrix(-1 0 0 1 34.6 0)'}"><path d="M11.4 24.2A8.8 8.8 0 1 1 25.8 19.2" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/><path d="M31 18.6 20.6 17.4 24.6 26z" fill="${c}"/></g>`}</svg>`; }
+  const lo = Math.min(...L), n = L.length, face = m.ax === 2, s = (m.ax === 1 ? -Math.max(...L) : lo) * 10 + 12.3, w = n * 10, mid = s + w / 2;
+  h += face ? `<rect x="2.3" y="2.3" width="30" height="30" rx="4" fill="${ink}"/>` : m.ax === 0 ? `<rect x="${s}" y="2.3" width="${w}" height="30" rx="3" fill="${ink}"/>` : `<rect x="2.3" y="${s}" width="30" height="${w}" rx="3" fill="${ink}"/>`;
+  if (two) h += `<text x="${m.ax === 0 ? mid : 17.3}" y="${(m.ax === 1 ? mid : 17.3) + (face || n > 1 ? 7 : 4.4)}" text-anchor="middle" font-size="${face || n > 1 ? 20 : 12.5}" font-weight="900" fill="${ar}">2</text>`;
+  else if (face) h += `<g${neg ? '' : ' transform="matrix(-1 0 0 1 34.6 0)"'}><path d="M11.4 24.2A8.8 8.8 0 1 1 25.8 19.2" fill="none" stroke="${ar}" stroke-width="3.2" stroke-linecap="round"/><path d="M31 18.6 20.6 17.4 24.6 26z" fill="${ar}"/></g>`;
+  else h += `<g transform="${m.ax === 0 ? `translate(${mid} 17.3)${neg ? '' : ' rotate(180)'}` : `translate(17.3 ${mid}) rotate(${neg ? -90 : 90})`}"><path d="M0 11V-3" stroke="${ar}" stroke-width="3" stroke-linecap="round"/><path d="M0-12.6 4.1-3h-8.2z" fill="${ar}"/></g>`;
+  return `<svg viewBox="0 0 35 35" aria-hidden="true">${h}</svg>`; }
+
+/* 8) 큐브 판 — 3D 큐브와 동작 목록, 조작 버튼 한 벌 */
+class Deck {
+  constructor(root) { this.root = root; root.innerHTML = `<div class="deck"><div class="cv"><canvas role="img" aria-label="3D 큐브. 끌면 돌려 볼 수 있어요"></canvas><div class="pc" role="img" aria-label="위에서 본 모양" hidden></div><div class="views"><button data-a="home">처음 각도</button><button data-a="flip">뒤집어 보기</button></div><span class="bk" hidden>뒤에서 본 모습</span></div>
+      <div class="info"><p class="where"></p><h2></h2><div class="tabs" role="group" aria-label="고르기" hidden></div><p class="tip" aria-live="polite"></p><div class="seg mode" role="group"><button data-m="alg">공식 따라 하기</button><button data-m="set">내 큐브로 이 모양 만들기</button></div><p class="hold"></p><div class="chips"></div><p class="next" aria-live="polite"></p>
+      <div class="ctl"><button data-a="first">처음</button><button data-a="back">뒤로</button><button data-a="play">자동</button><button data-a="fwd" class="go">다음 동작</button></div>
+      <div class="opts"><label>표시 <select data-o="show"><option value="word">그림과 말</option><option value="both">그림, 말, 기호</option><option value="sym">기호만</option></select></label><label>빠르기 <select data-o="speed"><option value="1300">천천히</option><option value="850">보통</option><option value="480">빠르게</option><option value="240">아주 빠르게</option></select></label><label><input type="checkbox" data-o="sound"> 소리</label></div><div class="foot"></div></div></div>`;
+    this.q = s => root.querySelector(s); this.cv = this.q('canvas'); this.g = this.cv.getContext('2d'); this.cam = HOME; this.view = { ...HOME }; this.mv = []; this.st = [Cube.solved()]; this.i = 0; this.mask = 'all';
+    root.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a) this[b.dataset.a](); else if (b.dataset.m) this.mode(b.dataset.m); else if (b.dataset.p) this.jump(this.c.parts[b.dataset.p].from); else if (b.dataset.i) this.jump(+b.dataset.i + 1); });
+    root.addEventListener('change', e => { const o = e.target.dataset.o; if (!o) return; if (o === 'sound') save.sound = e.target.checked; else save[o][save.track] = o === 'speed' ? +e.target.value : e.target.value; keep(); this.chips(); });
+    let d = null; this.cv.addEventListener('pointerdown', e => { d = [e.clientX, e.clientY]; this.cv.setPointerCapture(e.pointerId); });
+    this.cv.addEventListener('pointermove', e => { if (!d) return; this.view.yaw += (e.clientX - d[0]) * .009; this.view.pitch = Math.max(-1.45, Math.min(1.45, this.view.pitch + (e.clientY - d[1]) * .009)); d = [e.clientX, e.clientY]; this.draw(); });
+    for (const t of ['pointerup', 'pointercancel']) this.cv.addEventListener(t, () => { d = null; });
+    this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(this.cv); }
+  // c = { where, name, tip, s0:시작 모양, set:섞는 동작, alg:공식, mask, hold, hidden:답 가리기, foot:html, start:'alg'|'set',
+  //       cam:처음 각도, pic:왼쪽 위에 함께 보일 위에서 본 그림, tabs:공식 고르기 html, parts:[{ from, to, name, tip, keys:반짝일 조각, sw:색 }] 영상 풀이를 한 단계씩 }
+  load(c) { this.c = c; this.q('.pc').innerHTML = c.pic || ''; this.q('.pc').hidden = !c.pic; this.k = 0; this.hidden = !!c.hidden; this.cam = c.cam || HOME; this.view = { ...this.cam }; for (const [s, t] of [['.where', c.where], ['h2', c.name]]) { this.q(s).textContent = t || ''; this.q(s).hidden = !t; } this.q('.mode').hidden = !(c.set && c.set.length && c.alg); this.mode(c.start || (c.alg ? 'alg' : 'set')); }
+  foot() { this.q('.foot').innerHTML = this.c.foot ? this.c.foot() : ''; this.q('.foot').hidden = !this.c.foot; }
+  mode(m) { this.stop(); this.m = m; const c = this.c, mv = c[m]; this.mv = mv; this.mask = m === 'alg' ? c.mask : 'all'; let s = m === 'alg' ? mv0(c) : c.s0; this.st = [s]; for (const x of mv) this.st.push(s = Cube.turn(s, x)); this.i = 0; this.P = m === 'alg' && c.parts || null; this.k = 0;
+    this.root.querySelectorAll('.mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); this.q('[data-m=alg]').textContent = c.algName || '공식 따라 하기'; this.q('[data-m=set]').textContent = c.setName || '내 큐브로 이 모양 만들기';
+    this.q('.hold').textContent = m === 'set' ? c.hold || '다 맞춘 큐브를 노란색 위, 초록색 앞으로 잡고 시작해요.' : ''; this.q('.hold').hidden = m !== 'set'; this.step(); this.chips(); }
+  // 지금 몇 번째 단계인지 보고 설명, 반짝일 조각, 동작 칸을 바꾼다
+  step() { const P = this.P, t = this.q('.tabs'), p = P && P[this.k]; this.hot = p ? p.keys : null; this.q('.bk').hidden = !P; t.hidden = !(P || (this.c.tabs && this.m === 'alg'));
+    t.innerHTML = P ? P.map((p, i) => `<button data-p="${i}" aria-pressed="${i === this.k}" aria-label="${p.name}">${i + 1}<span class="sw">${p.sw.map(c => `<i style="background:rgb(${COL[c]})"></i>`).join('')}</span></button>`).join('') : t.hidden ? '' : this.c.tabs();
+    const tip = this.q('.tip'); tip.innerHTML = p ? `<b>${p.name}.</b> ${esc(p.tip)}` : esc(this.c.tip || ''); tip.hidden = !tip.innerHTML; this.foot(); this.pulse(); }
+  pulse() { if (this.tm || CALM.matches || !this.hot) return; const f = () => { this.tm = 0; if (!this.hot || !this.cv.offsetParent) return; if (!this.an) this.draw(); this.tm = setTimeout(() => requestAnimationFrame(f), 45); }; f(); }
+  chips() { const how = save.show[save.track], hide = this.hidden && this.m === 'alg', gs = [], p = this.P && this.P[this.k]; this.mv.forEach((m, i) => { if (p && (i < p.from || i >= p.to)) return; const k = p ? 0 : this.m === 'set' ? i >> 2 : m.g, l = gs[gs.length - 1]; if (l && l.k === k) l.a.push([m, i]); else gs.push({ k, a: [[m, i]] }); });
+    this.q('.chips').innerHTML = hide ? `<button class="chip" data-a="reveal"><b>답 보기 (${this.mv.length}번)</b></button>` : gs.map(g => `<span>${g.a.map(([m, i]) => `<button class="chip" data-i="${i}" aria-label="${word(m)} (${m.t})">${how === 'sym' ? `<b>${m.t}</b>` : icon(m) + (how === 'both' ? `<b>${m.t}</b>` : '') + word(m).replace(/ (?=\S+( \S+)?$)/, '<br>')}</button>`).join('')}</span>`).join('');
+    this.q('[data-o=show]').value = how; this.q('[data-o=speed]').value = save.speed[save.track]; this.q('[data-o=sound]').checked = save.sound; this.sync(); }
+  reveal() { this.hidden = false; this.chips(); }
+  sync() { if (this.P) { let k = this.P.findIndex(p => this.i < p.to); if (k < 0) k = this.P.length - 1; if (k !== this.k) { this.k = k; this.step(); this.chips(); return; } }
+    const n = this.mv.length, i = this.i, p = this.P && this.P[this.k], hide = this.hidden && this.m === 'alg', box = this.q('.chips'); box.querySelectorAll('[data-i]').forEach(b => { b.classList.toggle('done', +b.dataset.i < i); b.classList.toggle('now', +b.dataset.i === i); });
+    const now = box.querySelector('.now') || box.querySelector('[data-i]:last-child'); if (now) { const a = now.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - 40; }
+    const m = this.mv[i], how = save.show[save.track]; this.q('.next').textContent = hide ? '먼저 스스로 생각해 봐요.' : m ? `${p ? `${i - p.from + 1}/${p.to - p.from}` : `${i + 1}/${n}`}  ${how === 'sym' ? m.t : word(m) + (how === 'both' ? ` (${m.t})` : '')}` : this.m === 'set' ? this.c.setDone || '이 모양이 됐으면 공식을 따라 해 봐요.' : this.c.algDone || '다 됐어요!';
+    for (const [a, off] of [['first', !i], ['back', !i], ['fwd', i >= n || hide], ['play', hide]]) this.q(`[data-a=${a}]`).disabled = off; this.q('[data-a=play]').textContent = this.auto ? '멈춤' : i >= n && n ? '다시' : '자동'; this.draw(); }
+  first() { const p = this.P && this.P[this.k]; this.jump(!p ? 0 : this.i > p.from ? p.from : this.k ? this.P[this.k - 1].from : 0); } back() { this.stop(); this.go(-1); } fwd() { this.stop(); this.go(1); }
+  jump(k) { this.stop(); this.an = null; this.i = Math.max(0, Math.min(this.mv.length, k)); this.sync(); }
+  home() { this.view = { ...this.cam }; this.draw(); } flip() { this.view = this.view.pitch > 0 ? { yaw: HOME.yaw, pitch: -.6 } : { ...this.cam }; this.draw(); }
+  stop() { if (this.an) { this.i = this.an.to; this.an = null; } if (this.auto) { clearTimeout(this.auto); this.auto = 0; } }
+  play() { if (this.auto) { this.stop(); this.sync(); return; } if (this.i >= this.mv.length) this.i = 0; this.auto = 1; this.go(1); }
+  go(d) { const to = this.i + d; if (to < 0 || to > this.mv.length) { this.sync(); return; } const m = this.mv[Math.min(this.i, to)]; Sound.tick(); this.an = { m, d, to, base: Math.min(this.i, to), t: performance.now(), ms: save.speed[save.track] * .62 * (Math.abs(m.a) === 2 ? 1.35 : 1) }; this.mark(to); this.frame(); }
+  mark(to) { this.root.querySelectorAll('.chip[data-i]').forEach(b => { b.classList.toggle('now', +b.dataset.i === Math.min(this.i, to)); }); }
+  frame() { if (!this.an) return; if (performance.now() - this.an.t >= this.an.ms) { this.i = this.an.to; const end = this.an.d > 0 && (this.i === this.mv.length || !!this.P && this.P.some(p => p.to === this.i)); this.an = null; if (end) { this.auto = 0; Sound.done(); } this.sync(); if (this.auto) this.auto = setTimeout(() => this.go(1), save.speed[save.track] * .3); return; } this.draw(); requestAnimationFrame(() => this.frame()); }
+  // 위에서 본 그림 자리: 큐브 왼쪽 [너비, 0]이나 큐브 위쪽 [0, 높이] 가운데 큐브가 더 커지는 쪽
+  spot(w, h) { if (!this.c.pic) return [0, 0]; const a = Math.max(80, Math.min(w * .23, 124)), b = Math.min(w * .34, 124), up = Math.min(w / 5.75, (h - b) / 6.35) > Math.min((w - a) / 5.75, h / 6.35) * 1.04; this.q('.pc').style.width = (up ? b : a) + 'px'; return up ? [0, b] : [a, 0]; }
+  draw() { this.q('[data-a=home]').style.visibility = this.view.yaw === this.cam.yaw && this.view.pitch === this.cam.pitch ? 'hidden' : ''; const cv = this.cv, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const r = Math.min(window.devicePixelRatio || 1, 2.5), g = this.g; if (cv.width !== Math.round(w * r)) cv.width = Math.round(w * r); if (cv.height !== Math.round(h * r)) cv.height = Math.round(h * r);
+    let s = this.st[this.i], turn = null; if (this.an) { const a = this.an, t = Math.min(1, (performance.now() - a.t) / a.ms), e = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; s = this.st[a.base]; turn = { ax: a.m.ax, ly: a.m.ly, ang: a.m.q * Math.PI / 2 * (a.d > 0 ? e : 1 - e) }; }
+    g.setTransform(r, 0, 0, r, w * r / 2, h * r / 2); g.clearRect(-w / 2, -h / 2, w, h); g.lineJoin = g.lineCap = 'round'; const P = !!this.P, z = P ? Math.max(92, Math.min(w * .28, 160)) : 0, [L, T] = this.spot(w, h), room = w - z * .98 - L, k = Math.min(room / 5.75, (h - T) / 6.35), m = turn || this.bare === 1 || (this.hidden && this.m === 'alg') ? null : this.mv[this.i], { out, guide } = scene(s, this.mask, this.view, k * 5.7, turn, this.hot, m), path = p => { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); };
+    // 예제 큐브는 영상처럼 모든 색을 칠한다. 맞출 조각은 가운데 점으로 알려 주고 밝기도 천천히 바꾼다(움직임 줄이기를 켠 기기에서는 점만)
+    const on = (1 - Math.cos(performance.now() / 2000 * Math.PI * 2)) / 2;
+    const paint = a => { for (const p of a) { path(p.pts); g.closePath(); g.fillStyle = g.strokeStyle = p.fill; g.fill(); if (p.w) { g.lineWidth = p.w; g.stroke(); } if (!p.on) continue;
+      if (!CALM.matches) { g.fillStyle = p.on === 'D' ? `rgba(58,70,96,${.16 * (1 - on)})` : `rgba(255,255,255,${.3 * on})`; g.fill(); }
+      { const n = p.pts.length, c = p.pts.reduce((t, q) => [t[0] + q[0] / n, t[1] + q[1] / n], [0, 0]); g.fillStyle = p.on === 'D' ? '#22356b' : '#fff'; g.beginPath(); g.arc(...c, p.k * .12, 0, 7); g.fill(); } } };
+    if (P) { g.save(); g.translate(w / 2 - z / 2, -h / 2 + z / 2 + 14); paint(scene(s, this.mask, { yaw: this.view.yaw + Math.PI, pitch: Math.abs(this.view.pitch) }, z, turn, this.hot).out); g.restore(); }
+    g.translate(L + room / 2 - w / 2 + Math.max(0, 3.5 * k - room / 2), T / 2 + Math.min(0, (h - T) / 2 - 3.55 * k));
+    paint(out);
+    const a = m && guide(m); if (!a || this.bare === 2) return; const u = a.k, pink = `rgb(${PINK})`;
+    // 화살표: 꼬리에서 머리로. 들어가는 쪽이면 큐브를 향하고, 나오는 쪽이면 바깥을 향한다
+    const [dx, dy] = a.dir, on2 = r => [a.at[0] + dx * u * r, a.at[1] + dy * u * r], t0 = a.into ? .98 : .16, t1 = a.into ? .16 : 1, sg = a.into ? -1 : 1, tail = on2(t0), tipP = on2(t1), neck = on2(t1 - sg * .42), wide = u * (.24 + .05 * m.ly.length), side = (p, x) => [p[0] - dy * x, p[1] + dx * x];
+    for (const [c, e] of [['#fff', u * .09], [pink, 0]]) { g.fillStyle = g.strokeStyle = c; path([tail, neck]); g.lineWidth = u * .17 + e; g.stroke(); path([tipP, side(neck, wide), side(neck, -wide)]); g.closePath(); g.lineWidth = e || .5; g.stroke(); g.fill(); }
+    if (a.twice) { const r = Math.max(11, u * .27), far = wide + r + u * .05, ox = g.getTransform().e / g.getTransform().a, oy = g.getTransform().f / g.getTransform().d;
+      // ×2는 화살표 옆에 둔다. 큐브나 그림판 끝에 걸리지 않는 첫 자리를 고른다
+      const inP = (q, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > q[1] !== P[j][1] > q[1] && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+      const free = q => q[0] + ox > r + 1 + L && q[1] + oy > T && q[1] + oy > r + 1 && q[1] + oy < h - r - 1 && [0, 1, 2, 3, 4, 5, 6, 7].every(n => { const e = [q[0] + Math.cos(n * Math.PI / 4) * r, q[1] + Math.sin(n * Math.PI / 4) * r]; return !out.some(p => inP(e, p.pts)); });
+      const spots = [...[1, -1].map(x => side(on2(.6), x * far)).sort((x, y) => x[0] - x[1] - y[0] + y[1]), on2(1.1 + r / u)], q = spots.find(free) || spots[0]; g.fillStyle = '#fff'; g.beginPath(); g.arc(...q, r, 0, 7); g.fill(); g.fillStyle = '#d4005f'; g.font = `900 ${Math.max(13, u * .32)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('×2', q[0], q[1] + 1); } }
+}
+const mv0 = c => Cube.run(c.s0, c.set || []);
+// 공식이 여러 개인 모양은 고른 공식으로 바꿔 쓴다
+const alt = c => c.alts ? { ...c, ...(c.alts[save.alt[c.id] || 0] || c.alts[0]) } : c;
+
+/* 9) 배우기 */
+const memo = new Map();
+function made(c0) { const c = alt(c0), key = c.id + '|' + c.alg; if (memo.has(key)) return memo.get(key);
+  const st = steps().find(s => cases(s).includes(c0)) || step, g = c.goal === undefined ? st.goal : c.goal, alg = Cube.parse(c.alg);
+  // 공식을 거꾸로 돌려 시작 모양을 만든다
+  const inv = c.setup ? Cube.parse(c.setup) : Cube.tidy([...Cube.parse(c.base || ''), ...Cube.inv(c.alg)]);
+  // 공식 안에 큐브를 돌려 잡는 동작(x·y·z, 또는 되돌리지 않는 두 겹 돌리기)이 있으면, 그대로 따라 했을 때 목표가 되는 시작 방향을 고른다
+  const raw = Cube.run(Cube.solved(), inv), tilt = ['U', 'F'].some(f => Cube.col(raw, Cube.CENTER[f]) !== f), tries = tilt || inv.some(m => 'xyz'.includes(m.m)) ? ['', 'y', 'y2', "y'"].map(r => Cube.plain([...Cube.parse(r), ...inv])) : [inv], set = tries.find(t => !GOAL[g] || GOAL[g](Cube.run(Cube.run(Cube.solved(), t), alg))) || tries[0];
+  const m = { set, alg, s: Cube.run(Cube.solved(), set) }; memo.set(key, m); return m; }
+const deckA = new Deck($('deckA')), deckB = new Deck($('deckB'));
+let step, cur;
+const cases = s => s.groups.flatMap(g => g.cases), clock = t => `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
+const link = (v, like) => v ? `<a href="https://www.youtube.com/watch?v=${v[0]}&t=${v[1]}s" target="_blank" rel="noopener">${like ? '비슷한 모양 ' : ''}영상 ${v[1] ? clock(v[1]) + '부터 ' : ''}보기</a>` : '';
+const vid = (st, v) => Array.isArray(v) ? v : v != null && st.v ? [st.v[0], v] : null;
+const tail = c => { if (!/^f2l/.test(c.id)) return ''; const t = Cube.text(Cube.parse(c.alg).slice(-3)); return `마지막은 기본형 ${["R U' R'", "F' U F"].includes(t) ? 1 : 2}번(${t})으로 들어가요.`; };
+function drawSteps() { $('steps').innerHTML = steps().map((s, i) => { const a = cases(s); return `<button data-s="${s.id}" aria-current="${s === step}">${save.track === 'b' ? `${i + 1}단계 ` : ''}${s.name}<small>${a.filter(c => save.learn[c.id]).length}/${a.length} 외움</small></button>`; }).join(''); }
+const CHECK = '<svg class="ok" viewBox="0 0 16 16" role="img" aria-label="외웠어요"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const exBox = (st, lv) => (st.ex || []).map((x, j) => x.lv !== lv ? '' : `<div class="box"><h3>${x.name}</h3><p>${x.note}</p><div class="row">${x.list.map((e, i) => `<button data-e="${j}-${i}">${i + 1}번</button>`).join('')}</div></div>`).join('');
+function drawLesson() { const st = step, goalMask = st.mask;
+  const goalState = st.id === 'b6' ? Cube.run(Cube.solved(), twist) : Cube.solved();
+  $('lesson').innerHTML = `<div class="intro"><div class="goal">${thumb(goalState, goalMask, st.view === 'pll' ? 'iso' : st.view)}<p>이렇게 되면 끝</p></div><div class="about"><h2>${save.track === 'b' ? `${steps().indexOf(st) + 1}단계 ` : ''}${st.name}</h2><p>${st.text}</p>${st.from ? `<p><b>${st.from}.</b></p>` : ''}</div></div>
+    ${st.trainer ? `<div class="box"><h3>크로스 문제 내기</h3><p>몇 번 만에 끝나는 문제를 낼지 골라요. 답은 가장 짧은 풀이 가운데 손이 편한 것으로 보여 줘요.</p><div class="row"><select id="depth" aria-label="몇 번짜리 문제">${[2, 3, 4, 5, 6, 7].map(d => `<option value="${d}"${d === (save.depth || 3) ? ' selected' : ''}>${d}번짜리</option>`).join('')}</select><button class="go" data-quiz>문제 내기</button></div></div>` : ''}
+    ${st.lvs ? `<div class="row">${Object.keys(st.lvs).map(k => `<button data-lv="${k}">${k}</button>`).join('')}</div>` : ''}
+    ${st.groups.map((g, i) => { const first = g.lv && (st.groups[i - 1] || {}).lv !== g.lv, last = (st.groups[i + 1] || {}).lv !== g.lv; return `${first ? `<h2 class="lv" id="lv-${g.lv.replace(/ /g, '')}">${g.lv}</h2><p class="note">${st.lvs[g.lv]}</p>` : ''}<h3>${g.name}${link(vid(st, g.v), g.like)}</h3>${g.note ? `<p class="note">${g.note}</p>` : ''}<div class="cases">${g.cases.map(c => `<button class="case" data-c="${c.id}" aria-current="${c.id === cur}">${thumb(made(c).s, c.mask || st.mask, st.view)}<span>${esc(c.name).replace(/\(.*\)/, '<i>$&</i>')}</span>${save.learn[c.id] ? CHECK : ''}</button>`).join('')}</div>${g.lv && last ? exBox(st, g.lv) + (st.more && st.more[g.lv] ? `<div class="box"><p class="note">${st.more[g.lv][1]}</p><div class="foot">${link([st.v[0], st.more[g.lv][0]])}</div></div>` : '') : ''}`; }).join('')}
+    ${exBox(st)}
+    <p class="src">${save.track === 'b' ? '단계와 공식은 <a href="https://blog.naver.com/homencozyfactory/224507542100" target="_blank" rel="noopener">이 블로그</a>를 따랐어요.' : st.v ? `공식과 설명 순서는 <a href="https://www.youtube.com/watch?v=${st.v[0]}" target="_blank" rel="noopener">iamzoone 강의</a>를 따랐어요${st.id === 'c3' ? '. 영상 본문에는 공식 글자가 나오지 않아서, 설명한 방법대로 이 앱이 적었어요' : ''}.` : '공식과 알아보는 법은 iamzoone 강의를 따랐어요. 영상과 표준 공식이 다른 모양은 둘 다 골라 볼 수 있어요.'}${st.id === 'c1' || st.id === 'c7' ? '' : ' 회색은 아직 신경 쓰지 않아도 되는 조각이에요.'}</p>${VER === 'dev' ? '' : `<p class="ver">앱 버전 ${VER}</p>`}`; }
+function openStep(id, cid) { step = steps().find(s => s.id === id) || steps()[0]; const all = cases(step), c = all.find(x => x.id === cid) || all[0]; openCase(c, true); drawSteps(); drawLesson(); const n = $('steps').querySelector('[aria-current=true]'); if (n) $('steps').scrollLeft = n.offsetLeft - $('steps').offsetLeft - 20; }
+// 다른 공식은 놓는 방향이 영상과 다를 수 있다: 윗줄 모양을 (색 이름은 빼고) 견줘 본다
+const lay = (c, mask) => { const s = made(c).s, a = []; let b = -1; Cube.S.forEach((q, i) => { if (q.p[1] !== 1) return; const f = shown(s, i, mask), k = 'FRBL'.indexOf(f || '?'); if (k < 0) { a.push(f || '-'); return; } if (b < 0) b = k; a.push((k - b + 4) % 4); }); return a.join(); };
+function turned(c, mask) { const k = save.alt[c.id]; if (!c.alts || !k) return false; const now = lay(c, mask); save.alt[c.id] = 0; const first = lay(c, mask); save.alt[c.id] = k; return now !== first; }
+function openCase(c, quiet) { cur = c.id; save.at[save.track] = [step.id, c.id]; keep(); const g = step.groups.find(x => x.cases.includes(c)), all = cases(step), i = all.indexOf(c), m = made(c), nx = all[i + 1] || null, si = steps().indexOf(step), ns = steps()[si + 1];
+  deckA.load({ where: `${save.track === 'b' ? `${si + 1}단계 ` : ''}${step.name}: ${g.lv ? g.lv + ', ' : ''}${g.name}`, name: c.name, tip: [alt(c).tip, tail(c), turned(c, c.mask || step.mask) ? '단, 이 공식은 영상과 놓는 방향이 달라요. 그림대로 놓고 시작해요.' : ''].filter(Boolean).join(' '), s0: Cube.solved(), set: m.set, alg: m.alg, mask: c.mask || step.mask,
+    pic: /^(top|pll)$/.test(step.view) && save.track === 'c' ? thumb(m.s, c.mask || step.mask, step.view) : '',
+    tabs: c.alts ? () => c.alts.map((a, k) => `<button data-alt="${k}" aria-pressed="${k === (save.alt[c.id] || 0)}">${a.n}</button>`).join('') : null,
+    foot: () => `<button data-learn class="${save.learn[c.id] ? 'on' : ''}" aria-pressed="${!!save.learn[c.id]}">${save.learn[c.id] ? '외웠어요 ✓' : '외웠으면 누르기'}</button>${link(vid(step, alt(c).v ?? g.v), c.like || (alt(c).v == null && g.like))}${i ? '<button class="nx" data-pv>이전 모양</button>' : ''}${nx ? '<button class="nx" data-nx>다음 모양</button>' : ns ? `<button class="nx" data-ns>다음: ${ns.name}</button>` : ''}` });
+  drawExs(); deckA.c.id = c.id; document.querySelectorAll('.case').forEach(b => b.setAttribute('aria-current', b.dataset.c === c.id)); if (!quiet) toDeck(); }
+// 큐브와 버튼이 화면에 다 안 보이면 맨 위로 올린다. 앱 안에서는 페이지가 내용 길이만큼 긴 틀에 담겨 열리기도 해서, 틀 안의 좌표로는 보이는지 알 수 없다. 그래서 브라우저에게 실제로 보이는지 묻는다
+let again = 0; addEventListener('pointerdown', () => clearTimeout(again), true); addEventListener('wheel', () => clearTimeout(again), { passive: true });
+const shownNow = f => { const o = new IntersectionObserver(es => { o.disconnect(); f(es.map(e => e.intersectionRatio)); }, { rootMargin: `${-$('vid').offsetHeight}px 0px 0px 0px` }); for (const e of [deckA.cv, deckA.q('.ctl')]) o.observe(e); };
+const toDeck = to => { const go = behavior => (to || (!$('vid').hidden ? deckA.cv : $('exs').hidden ? $('deckA') : $('exs'))).scrollIntoView({ block: 'start', behavior });
+  shownNow(r => { if (r.every(x => x > .97)) return; go(CALM.matches ? 'auto' : 'smooth'); clearTimeout(again); again = setTimeout(() => shownNow(q => { if (!q[0]) go('auto'); }), 900); }); };
+// 위쪽 예제 줄: 단계 이름 바로 아래에서 번호를 눌러 고른다
+function drawExs(at) { const box = $('exs'), ex = step.ex || []; box.hidden = save.view !== 'learn' || !ex.length; box.innerHTML = ex.map((x, j) => `<b>${x.lv ? x.lv.replace('반', '') + ' 예제' : '영상 예제'}</b>${x.list.map((e, i) => `<button data-e="${j}-${i}" aria-current="${at === `${j}-${i}`}" aria-label="${x.lv ? x.lv.replace('반', '') + ' ' : ''}예제 ${i + 1}번">${i + 1}</button>`).join('')}`).join('');
+  document.querySelectorAll('#lesson [data-e]').forEach(b => b.setAttribute('aria-current', b.dataset.e === at)); const n = box.querySelector('[aria-current=true]'); if (n) box.scrollLeft = n.offsetLeft - box.offsetLeft - (box.clientWidth - n.offsetWidth) / 2; }
+function quiz() { const d = save.depth = +$('depth').value; keep(); const p = Cross.puzzle(d); if (!p) return; drawExs(); deckA.load({ where: '크로스 문제', name: `${d}번 만에 십자가 만들기`, tip: '내 큐브를 똑같이 섞고, 바닥(흰색)에 십자가를 만들어 봐요. 막히면 답을 봐요.', s0: Cube.solved(), set: p.set, alg: p.alg, mask: 'cross', hidden: true, start: 'set', setName: '문제 섞기', algName: '답', setDone: '다 섞었어요. 이제 십자가를 만들어 봐요.', foot: () => '<button class="nx" data-quiz>다른 문제</button>' }); toDeck(); }
+/* 영상 예제 — 영상 풀이를 쌍(또는 십자가 조각) 단위로 나눠 보여 준다. 어느 두 조각인지는 풀이를 돌려 보고 새로 맞은 자리에서 찾는다 */
+const HUE = { U: '노랑', D: '흰색', F: '초록', B: '파랑', R: '주황', L: '빨강' }, NTH = ['첫', '두', '세', '네', '다섯'], SLOT = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([x, z]) => [`${x},-1,${z}`, `${x},0,${z}`]);
+const homed = (s, k) => Cube.S.every((q, i) => Cube.S[s[i]].p.join() !== k || Cube.okAt(s, i));
+function solution(s, sol) { let n = 0; return sol.map(([a, tip, t, who], i) => { const alg = Cube.parse(a), was = SLOT.map(k => k.every(p => homed(s, p))); s = Cube.run(s, alg);
+    const slot = who ? null : SLOT.find((k, j) => !was[j] && k.every(p => homed(s, p))), sw = who ? [...who] : [...new Set(Cube.S.filter(q => q.p.join() === slot[1]).map(q => q.f))];
+    const from = n; n += alg.length; return { alg, from, to: n, tip, t, sw, keys: new Set(who ? sw.map(f => { const p = Cube.NORM[f]; return `${p[0]},-1,${p[2]}`; }) : slot), name: who ? `${NTH[i]} 번째, ${sw.map(f => HUE[f]).join('·')}` : `${NTH[i]} 번째 쌍, ${sw.map(f => HUE[f]).join('·')}` }; }); }
+function example(id, short) { const [j, i] = id.split('-').map(Number), x = step.ex[j], [t, a, note, sol] = x.list[i], s0 = Cube.run(Cube.solved(), x.pre || ''), set = Cube.parse(`${a} ${x.end || ''}`), s = Cube.run(s0, set), parts = short ? null : solution(s, sol), alg = short ? Cross.solve(s) : parts.flatMap(p => p.alg), ids = step.ex.flatMap((y, q) => y.list.map((_, n) => `${q}-${n}`)), at = ids.indexOf(id), prev = ids[at - 1], next = ids[at + 1];
+  drawExs(id);
+  // 풀이가 먼저 나오므로, 풀이에 대한 메모는 첫 단계 설명 뒤에 붙인다(자막 이야기는 섞기 화면에만)
+  if (parts && note && !note.startsWith('영상 자막')) parts[0].tip += ' ' + note;
+  deckA.load({ where: `${step.name}: ${x.name}`, name: `${x.name.replace(/ \d+개$/, '')} ${i + 1}번`, tip: short ? '영상 풀이와 견줘 봐요. 돌리는 횟수가 가장 적은 풀이예요.' : note, s0, set, alg, parts, cam: VIDEO[step.id], mask: 'all', setName: '영상처럼 섞기', algName: short ? '가장 짧은 풀이' : '영상 풀이 따라 하기',
+    hold: `다 맞춘 큐브를 ${x.pre ? '흰색' : '노란색'} 위, 초록색 앞으로 잡고 시작해요.`, setDone: '다 섞었어요. 그림과 같으면 영상 풀이를 따라 해요.', algDone: x.short ? '십자가 완성이에요!' : '네 쌍을 모두 넣었어요!',
+    foot: () => link([step.v[0], deckA.P ? deckA.P[deckA.k].t : t]) + (x.short ? `<button data-short="${id}" data-on="${short ? '' : 1}">${short ? '영상 풀이로' : `가장 짧은 풀이 (${Cross.depth(s)}번)`}</button>` : '') + (prev ? `<button class="nx" data-e="${prev}">이전 예제</button>` : '') + (next ? `<button class="nx" data-e="${next}">다음 예제</button>` : '') }); toDeck(); }
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.s) openStep(d.s); else if (d.c) openCase(cases(step).find(c => c.id === d.c)); else if ('quiz' in d) quiz(); else if (d.e) example(d.e); else if (d.short) { example(d.short, !!d.on); if (!d.on) deckA.mode('alg'); }
+  else if (d.alt) { save.alt[cur] = +d.alt; keep(); openCase(cases(step).find(c => c.id === cur), true); drawLesson(); } else if (d.view) go(d.view); else if (d.lv) $('lv-' + d.lv.replace(/ /g, '')).scrollIntoView({ block: 'start', behavior: CALM.matches ? 'auto' : 'smooth' }); else if (d.turn) symTurn(b); else if (d.hand) handPlay(b);
+  else if ('nx' in d || 'pv' in d) { const a = cases(step); openCase(a[a.findIndex(c => c.id === cur) + ('nx' in d ? 1 : -1)]); } else if ('ns' in d) { openStep(steps()[steps().indexOf(step) + 1].id); toDeck($('steps')); }
+  else if ('learn' in d) { if (save.learn[cur]) delete save.learn[cur]; else save.learn[cur] = 1; keep(); deckA.foot(); drawSteps(); drawLesson(); } });
+
+/* 10) 한 판 맞추기 */
+let T = null, scr = null, tick = 0; const LAP = ['크로스', 'F2L', 'OLL', 'PLL'];
+const fmt = ms => { const s = Math.floor(ms / 10) / 100; return s < 60 ? s.toFixed(2) : `${s / 60 | 0}:${(s % 60).toFixed(2).padStart(5, '0')}`; };
+const day = t => new Date(t).toDateString(), recs = () => save.solves[save.track];
+function newScramble() { scr = Cross.scramble(20); deckB.load({ where: save.track === 'b' ? '초보 7단계로 맞추기' : 'CFOP로 맞추기', name: '이대로 섞어요', tip: '', s0: Cube.solved(), set: scr, alg: null, mask: 'all', setDone: '다 섞었어요! 그림과 같은지 보고 시작해요.' }); }
+function drawSolve() { const a = recs(), today = a.filter(r => day(r.d) === day(Date.now())), last5 = a.slice(-5), avg = last5.length === 5 ? last5.map(r => r.ms).sort((x, y) => x - y).slice(1, 4).reduce((x, y) => x + y) / 3 : null, best = a.length ? Math.min(...a.map(r => r.ms)) : null;
+  $('lapbox').hidden = save.track !== 'c'; $('lapon').checked = save.lapOn; $('hideclock').checked = save.hide;
+  $('stars').innerHTML = today.map(() => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z" fill="#ffd21f" stroke="#14161b" stroke-width="1.6" stroke-linejoin="round"/></svg>').join('');
+  $('nums').innerHTML = [['오늘 맞춘 횟수', today.length + '판'], ['모두 합쳐', a.length + '판'], ['가장 빠른 기록', best == null ? '아직' : fmt(best)], ['최근 5판 평균', avg == null ? (5 - last5.length) + '판 더' : fmt(avg)]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
+  $('recs').innerHTML = a.slice(-30).reverse().map(r => `<li><b>${fmt(r.ms)}</b><small>${new Date(r.d).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${r.lap ? ' · ' + r.lap.map((x, i) => `${LAP[i]} ${fmt(x)}`).join(', ') : ''}</small><button data-del="${r.d}">지우기</button></li>`).join(''); }
+const laps = l => { $('laps').textContent = l.map((x, i) => `${LAP[i]} ${fmt(x)}`).join('   '); };
+function pad() { const now = performance.now();
+  if (!T) { T = { t: now, lap: [], use: save.track === 'c' && save.lapOn }; laps([]); $('pad').classList.add('run'); $('padmsg').textContent = T.use ? '크로스가 끝나면 누르기' : '다 맞추면 누르기'; Sound.tick(); clearInterval(tick); tick = setInterval(() => { $('clock').textContent = save.hide ? '맞추는 중' : fmt(performance.now() - T.t); }, 47); return; }
+  if (now - T.t < 400) return; const sum = T.lap.reduce((a, b) => a + b, 0);
+  if (T.use) { if (now - T.t - sum < 300) return; T.lap.push(now - T.t - sum); laps(T.lap); if (T.lap.length < 4) { $('padmsg').textContent = `${LAP[T.lap.length]}이 끝나면 누르기`; Sound.tick(); return; } }
+  clearInterval(tick); const ms = now - T.t, a = recs(), best = a.length ? Math.min(...a.map(r => r.ms)) : Infinity; a.push({ d: Date.now(), ms: Math.round(ms), ...(T.use ? { lap: T.lap.map(Math.round) } : {}) }); if (a.length > 1000) a.shift(); T = null; keep();
+  $('pad').classList.remove('run'); $('clock').textContent = fmt(ms); $('padmsg').textContent = `${ms < best && best < Infinity ? '가장 빠른 기록이에요! ' : '다 맞췄어요! '}다시 누르면 시작`; Sound.win(); newScramble(); drawSolve(); }
+$('pad').addEventListener('pointerdown', e => { e.preventDefault(); pad(); }); $('pad').addEventListener('click', e => { if (e.detail === 0) pad(); });
+$('newscr').addEventListener('click', newScramble); $('lapon').addEventListener('change', e => { save.lapOn = e.target.checked; keep(); }); $('hideclock').addEventListener('change', e => { save.hide = e.target.checked; keep(); });
+$('recs').addEventListener('click', e => { const k = e.target.dataset.del; if (!k) return; if (e.target.textContent !== '정말 지우기') { e.target.textContent = '정말 지우기'; return; } save.solves[save.track] = recs().filter(r => r.d !== +k); keep(); drawSolve(); });
+
+/* 11) 전체 기호 — 그림마다 돌아가는 겹만 색칠하고, 누르면 그 자리에서 움직인다 */
+const one = t => Cube.parse(t)[0], SZ = 124;
+function symPic(m, a = 0) { const { out, arrow } = scene(Cube.solved(), i => m.ly.includes(Cube.S[i].p[m.ax]), HOME, SZ, a ? { ax: m.ax, ly: m.ly, ang: m.q * Math.PI / 2 * a } : null), r = a ? null : arrow(m); let h = out.map(p => poly(p, SZ)).join('');
+  if (r) { const at = p => p.map(v => (v + SZ / 2).toFixed(1)).join(), n = r.pts.length, [x, y] = r.pts[n - 1], [u, v] = r.pts[n - 3], t = Math.atan2(y - v, x - u), H = r.w * 2.1, tri = [0, 2.2, -2.2].map(d => at([x + Math.cos(t + d) * H, y + Math.sin(t + d) * H])).join(' '), line = r.pts.slice(0, -1).map(at).join(' '), [px, py] = r.pts[n >> 1].map(v => v + SZ / 2);
+    for (const [c, e] of [['#fff', 3], ['#e4006d', 0]]) h += `<g fill="none" stroke="${c}" stroke-linecap="round" stroke-linejoin="round"><polyline points="${line}" stroke-width="${r.w + e}"/><polygon points="${tri}" fill="${c}" stroke-width="${e || .5}"/></g>`;
+    if (r.twice) h += `<circle cx="${px}" cy="${py}" r="${r.w * 1.7}" fill="#fff"/><text x="${px}" y="${py + r.w * .75}" text-anchor="middle" font-size="${r.w * 2.1}" font-weight="900" fill="#e4006d">×2</text>`; }
+  return `<svg viewBox="0 0 ${SZ} ${SZ}" aria-hidden="true">${h}</svg>`; }
+// 이 앱의 CFOP 공식 가운데 그 기호가 들어 있는 것
+function symUse(k) { const a = [], has = t => t.includes(k) && Cube.parse(t).some(m => m.m === k), put = n => a.includes(n) || a.push(n);
+  for (const st of CFOP) { for (const c of cases(st)) { const n = /^(oll|pll)/.test(c.id) ? c.id.replace(/^(oll|pll)/, (_, p) => p.toUpperCase() + ' ') : /^f/.test(c.id) ? 'F2L ' + c.name.split(':')[0] : `${st.name} ${c.name}`; if (has(c.alg)) put(n); else for (const q of c.alts || []) if (has(q.alg)) put(`${n}의 ${q.n.replace(/ \(.*/, '')}`); }
+    for (const x of st.ex || []) if (x.list.some(e => e[3].some(p => has(p[0])))) put(`${st.name} 영상 예제`); }
+  return !a.length ? '이 앱의 공식에는 안 나와요. 다른 데서 만나면 이 뜻이에요.' : a.length > 12 ? '여러 공식에 두루 나와요.' : `나오는 곳: ${a.slice(0, 4).join(', ')}${a.length > 4 ? ` 등 ${a.length}곳` : ''}`; }
+const still = (s, turn) => `<svg viewBox="0 0 ${SZ} ${SZ}" aria-hidden="true">${scene(s, 'all', HOME, SZ, turn).out.map(p => poly(p, SZ)).join('')}</svg>`;
+function handPlay(b) { const box = b.closest('.sym'), pic = box.querySelector('.pic'), say = box.querySelector('.say'), alg = Cube.parse(HANDS[b.dataset.hand][1]), id = (box.n = (box.n || 0) + 1); let s = Cube.solved(), i = 0, t0 = performance.now() + 200; pic.innerHTML = still(s);
+  const f = () => { if (box.n !== id || !box.offsetParent) return; const m = alg[i], now = performance.now(); if (!m) { say.textContent = '한 번 끝'; if (now - t0 > 1500) { pic.innerHTML = still(Cube.solved()); say.textContent = ''; return; } requestAnimationFrame(f); return; }
+    const t = (now - t0) / (Math.abs(m.a) === 2 ? 850 : 600); if (t >= 0) { if (say.textContent !== `${m.t}  ${word(m)}`) { say.textContent = `${m.t}  ${word(m)}`; Sound.tick(); } if (t >= 1.15) { s = Cube.turn(s, m); i++; t0 = now; } const x = Math.min(1, t); pic.innerHTML = t >= 1.15 ? still(s) : still(s, { ax: m.ax, ly: m.ly, ang: m.q * Math.PI / 2 * (x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2) }); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function drawSyms() { if ($('syms').innerHTML) return; $('syms').innerHTML = `<h2>전체 기호</h2><p class="note" style="margin-top:8px">큐브 공식에 쓰는 기호를 모두 모았어요. 색칠된 겹이 돌아가는 겹이에요. 아래 버튼을 누르면 그림이 움직여요.</p>` + SYMS.map(([name, note, a]) => `<h3>${name}</h3><p class="note">${note}</p><div class="syms">${Object.entries(a).map(([k, [w, sub]]) => `<div class="sym"><div class="pic">${symPic(one(k))}</div><div><h4><b>${k}</b>${w}</h4><p>${sub}</p><p class="say" aria-live="polite">${word(one(k))}</p><p>${symUse(k)}</p></div><div class="turns">${['', "'", '2'].map(x => `<button data-turn="${k + x}" aria-pressed="${!x}" aria-label="${word(one(k + x))} (${k + x})">${k + x}</button>`).join('')}</div></div>`).join('')}</div>`).join('') +
+    `<h3>자주 쓰는 손기술</h3><p class="note">여러 공식에 들어 있는 묶음이에요. 보지 않고 할 수 있으면 공식이 짧게 느껴져요. 같은 묶음을 6번 하면 처음 모양으로 돌아와요.</p><div class="syms">${HANDS.map(([n, a, t], i) => `<div class="sym hand"><div class="pic">${still(Cube.solved())}</div><div><h4>${n}</h4><p class="al">${a}</p><p>${t}</p><p class="say" aria-live="polite"></p></div><div class="turns"><button data-hand="${i}">움직여 보기</button></div></div>`).join('')}</div>
+    <h3>글자 뒤에 붙는 표시</h3><dl class="marks">${MARKS.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`; }
+function symTurn(b) { const box = b.closest('.sym'), pic = box.querySelector('.pic'), m = one(b.dataset.turn), id = (box.n = (box.n || 0) + 1), T = Math.abs(m.a) === 2 ? 1100 : 750, t0 = performance.now() + 250; box.querySelectorAll('[data-turn]').forEach(x => x.setAttribute('aria-pressed', x === b)); box.querySelector('.say').textContent = word(m); pic.innerHTML = symPic(m); Sound.tick();
+  const f = () => { if (box.n !== id) return; const t = (performance.now() - t0) / T; if (t >= 1.5) { pic.innerHTML = symPic(m); return; } if (t > 0) { const x = Math.min(1, t); pic.innerHTML = symPic(m, Math.max(.001, x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2)); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
+
+/* 12) 화면 바꾸기와 시작 */
+function stopTimer() { if (!T) return; clearInterval(tick); T = null; $('pad').classList.remove('run'); $('clock').textContent = '0.00'; $('padmsg').textContent = '누르면 시작'; laps([]); }
+function show() { document.body.className = save.track; tint(); for (const [id, v] of [['track', save.track], ['view', save.view]]) $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === v));
+  const L = save.view === 'learn', G = save.view === 'sym', V = !L && !G; deckA.stop(); deckB.stop(); for (const [id, on] of [['steps', L], ['exs', L && !!(step && step.ex)], ['deckA', L], ['lesson', L], ['deckB', V], ['solve', V], ['syms', G]]) $(id).hidden = !on;
+  if (G) drawSyms(); else if (L) openStep(...(save.at[save.track] || [steps()[0].id])); else { newScramble(); drawSolve(); } }
+for (const id of ['track', 'view']) $(id).addEventListener('click', e => { const k = e.target.dataset.k; if (!k || (save[id] === k && !(id === 'track' && save.view === 'sym'))) return; stopTimer(); closeVideo(); save[id] = k; if (id === 'track' && save.view === 'sym') save.view = 'learn'; keep(); show(); });
+function go(v) { stopTimer(); closeVideo(); save.view = v; keep(); show(); document.querySelector('header').scrollIntoView({ block: 'start', behavior: 'instant' }); }
+addEventListener('keydown', e => { if (/SELECT|INPUT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || save.view === 'sym') return; const d = save.view === 'learn' ? deckA : deckB; if (e.key === 'ArrowRight' && !d.q('[data-a=fwd]').disabled) { e.preventDefault(); d.fwd(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); d.back(); } else if (e.key === ' ' && save.view === 'solve' && !e.repeat) { e.preventDefault(); if (e.target.id !== 'pad') pad(); } });
+addEventListener('keyup', e => { if (e.key === ' ' && save.view === 'solve') e.preventDefault(); });
+
+/* 11) 설치해서 쓰는 앱. 다른 페이지의 틀 안이나 파일로 열었을 때는 켜지 않는다(영상은 유튜브 링크로 열림) */
+const APP = (() => { try { return self.top === self && /^http/.test(location.protocol); } catch { return false; } })(), UA = navigator.userAgent;
+const alone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const tint = () => { document.querySelector('meta[name=theme-color]').content = !$('vid').hidden || !$('inst').hidden ? '#14161b' : save.track === 'b' ? '#ffd21f' : '#0b47b8'; };
+// 영상 창
+const fitVideo = () => { document.documentElement.style.scrollPaddingTop = $('vid').offsetHeight + 'px'; };
+function openVideo(url) { const u = new URL(url), v = u.searchParams.get('v'), t = parseInt(u.searchParams.get('t')) || 0, box = $('vid'); deckA.stop();
+  box.querySelector('.fr').innerHTML = navigator.onLine === false ? '<p>인터넷에 연결되면 영상을 볼 수 있어요.</p>' : `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?autoplay=1&playsinline=1&rel=0&start=${t}" title="강의 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  box.querySelector('b').textContent = `강의 영상${t ? ` ${clock(t)}부터` : ''}`; box.querySelector('a').href = url; box.hidden = false; fitVideo(); tint(); toDeck(deckA.cv); }
+function closeVideo() { const box = $('vid'); if (box.hidden) return; box.querySelector('.fr').innerHTML = ''; box.hidden = true; fitVideo(); tint(); }
+if (APP) document.addEventListener('click', e => { const a = e.target.closest('a[href^="https://www.youtube.com/watch"]'); if (!a || e.ctrlKey || e.metaKey) return; if (a.closest('#vid')) { closeVideo(); return; } e.preventDefault(); openVideo(a.href); });
+$('vid').querySelector('[data-vx]').addEventListener('click', closeVideo); addEventListener('resize', fitVideo);
+// 설치 안내: 설치된 앱에서는 안 나오고, 닫으면 다시 안 나온다
+let ask = null; const inst = $('inst'), IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), INAPP = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(UA);
+function drawInst() { const on = APP && !alone() && !save.noInst && (ask || IOS || /Android/.test(UA)); inst.hidden = !on; tint(); if (!on) return; inst.querySelector('[data-inst]').hidden = !ask;
+  inst.querySelector('p').textContent = ask ? '홈 화면에 두고 앱으로 쓸 수 있어요.' : INAPP ? `지금 보는 화면에서는 설치할 수 없어요. 메뉴에서 다른 브라우저(${IOS ? '사파리' : '크롬'})로 열어 주세요.` : IOS ? '설치: 공유 버튼을 누르고 "홈 화면에 추가"를 골라요. 공유 버튼이 안 보이면 ⋯ 안에 있어요.' : '설치: 브라우저 메뉴에서 "앱 설치"나 "홈 화면에 추가"를 골라요.'; }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; drawInst(); }); addEventListener('appinstalled', () => { ask = null; inst.hidden = true; tint(); });
+inst.addEventListener('click', async e => { if (e.target.closest('[data-instx]')) { save.noInst = 1; keep(); drawInst(); } else if (e.target.closest('[data-inst]') && ask) { const a = ask; ask = null; a.prompt(); if ((await a.userChoice).outcome === 'accepted') { inst.hidden = true; tint(); } else drawInst(); } });
+// 새 버전: 앱을 다시 꺼냈을 때 버전이 다르면 새로 연다. 시간을 재거나 영상을 보는 중에는 기다린다
+let away = 0; async function fresh() { if (T || !$('vid').hidden) return; try { const r = await fetch('version.json', { cache: 'no-store' }); if (r.ok && (await r.json()).v !== VER && !T && $('vid').hidden) location.reload(); } catch { /* 인터넷 없음 */ } }
+if (APP && VER !== 'dev') document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 60000) fresh(); });
+if (APP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* 오프라인 저장이 막힌 브라우저 */ });
+drawInst();
+show();
+</script>
+</body>
+</html>
