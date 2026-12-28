@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "큐브 학습기",
-  "short_name": "큐브 학습기",
+  "name": "착착큐브",
+  "short_name": "착착큐브",
   "description": "3×3 큐브를 단계별로 배우는 앱. 초보 7단계와 CFOP를 움직이는 큐브로 한 동작씩 따라 해요.",
   "lang": "ko",
   "start_url": "./index.html",
