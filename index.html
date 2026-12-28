@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>큐브 학습기</title>
-<meta name="app-version" content="2026-12-28 16:57">
+<meta name="app-version" content="2026-12-28 17:24">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#ffd21f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="큐브 학습기">
 <meta name="claude:search" content="3×3 큐브를 단계별로 배우는 한국어 학습기. 초보 7단계와 CFOP(크로스·F2L·OLL·PLL) 두 갈래가 있고, 3D 큐브가 화살표와 함께 한 동작씩 움직인다. 실물 큐브로 같은 모양 만들기, 크로스 문제 내기, 섞기와 타이머 기록이 있다. 노란색과 파란색 바탕의 루빅스 큐브 연습 앱.">
@@ -31,7 +31,7 @@ body.c .seg [aria-pressed=true]{background:#fff;color:var(--ink)}
 #view{margin-left:auto}
 #steps{display:flex;gap:6px;overflow-x:auto;padding-block:6px 4px;scrollbar-width:none}
 #steps button{flex:0 1 auto;min-width:min-content;text-align:left;line-height:1.25;border-bottom:4px solid transparent;border-radius:8px 8px 0 0;opacity:.72;padding-inline:10px}
-#steps button small{display:block;font-weight:600;font-size:13px}#steps span{white-space:nowrap}#steps i{font-style:normal}
+#steps span{white-space:nowrap}
 @media(max-width:1119px){#steps .no{display:block}}
 #exs{display:flex;gap:6px;align-items:center;overflow-x:auto;scroll-padding-inline:58px;padding-block:8px 10px;scrollbar-width:none}
 #exs b{flex:none;font-size:14px;margin-left:8px}#exs b:first-child{margin-left:2px}
@@ -142,7 +142,7 @@ h3 a{font-size:14px;font-weight:700;color:var(--ink);margin-left:8px}
   .info{display:contents}.deck{gap:0}.where{display:none}.deck h2{order:1}.tabs{order:1;margin-top:6px}.tip{order:2;margin-top:2px}.hold{order:2;margin-top:4px}.cv{order:3}.next{order:4;margin-top:6px}.ctl{order:5;margin-top:4px}.mode{order:6}.chips{order:7}.opts{order:8}.foot{order:9}
 }
 @media(max-width:560px){
-  header .wrap{gap:6px 8px;padding-block:10px 4px}h1{font-size:20px;flex:1}#steps{gap:0}#steps button{flex:1 1 0;text-align:center;font-size:13px;padding:5px 1px 4px}#steps i{display:none}#view{margin-left:0;flex:1 1 100%}#deckB{padding-top:10px}.seg button{flex:1 1 auto;padding-inline:9px}
+  header .wrap{gap:6px 8px;padding-block:10px 4px}h1{font-size:20px;flex:1}#steps{gap:0}#steps button{flex:1 1 0;text-align:center;font-size:13px;padding:5px 1px 4px}#view{margin-left:0;flex:1 1 100%}#deckB{padding-top:10px}.seg button{flex:1 1 auto;padding-inline:9px}
   canvas{height:clamp(232px,38vh,318px)}.mode{width:100%}.tabs button{padding:6px 10px}#view button{font-size:15px;padding-inline:6px}
   .ctl{grid-template-columns:1fr 1fr 1fr 1.7fr}.ctl button{padding-inline:4px}
   .cases{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
@@ -788,7 +788,7 @@ const cases = s => s.groups.flatMap(g => g.cases), clock = t => `${t / 60 | 0}:$
 const link = (v, like) => v ? `<a href="https://www.youtube.com/watch?v=${v[0]}&t=${v[1]}s" target="_blank" rel="noopener">${like ? '비슷한 모양 ' : ''}영상 ${v[1] ? clock(v[1]) + '부터 ' : ''}보기</a>` : '';
 const vid = (st, v) => Array.isArray(v) ? v : v != null && st.v ? [st.v[0], v] : null;
 const tail = c => { if (!/^f2l/.test(c.id)) return ''; const t = Cube.text(Cube.parse(c.alg).slice(-3)); return `마지막은 기본형 ${["R U' R'", "F' U F"].includes(t) ? 1 : 2}번(${t})으로 들어가요.`; };
-function drawSteps() { $('steps').innerHTML = steps().map((s, i) => { const a = cases(s); return `<button data-s="${s.id}" aria-current="${s === step}">${save.track === 'b' ? `<span class="no">${i + 1}단계</span> ` : ''}${s.name.split(' ').map(w => `<span>${w}</span>`).join(' ')}<small>${a.filter(c => save.learn[c.id]).length}/${a.length}<i> 외움</i></small></button>`; }).join(''); }
+function drawSteps() { $('steps').innerHTML = steps().map((s, i) => `<button data-s="${s.id}" aria-current="${s === step}">${save.track === 'b' ? `<span class="no">${i + 1}단계</span> ` : ''}${s.name.split(' ').map(w => `<span>${w}</span>`).join(' ')}</button>`).join(''); }
 const CHECK = '<svg class="ok" viewBox="0 0 16 16" role="img" aria-label="외웠어요"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const exBox = (st, lv) => (st.ex || []).map((x, j) => x.lv !== lv ? '' : `<div class="box"><h3>${x.name}</h3><p>${x.note}</p><div class="row">${x.list.map((e, i) => `<button data-e="${j}-${i}">${i + 1}번</button>`).join('')}</div></div>`).join('');
 function drawLesson() { const st = step, goalMask = st.mask;
