@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>착착큐브</title>
-<meta name="app-version" content="2026-12-29 17:20">
+<meta name="app-version" content="2026-12-30 08:49">
 <link rel="manifest" href="manifest.json?v=4"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-180.png">
 <meta name="theme-color" content="#ffd21f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="착착큐브">
 <meta name="claude:search" content="착착큐브, 3×3 큐브를 단계별로 배우는 한국어 학습 앱. 초보 7단계와 CFOP(크로스·F2L·OLL·PLL) 두 갈래가 있고, 3D 큐브가 화살표와 함께 한 동작씩 움직인다. 실물 큐브로 같은 모양 만들기, 크로스 문제 내기, 섞기와 타이머 기록이 있다. 노란색과 파란색 바탕의 루빅스 큐브 연습 앱.">
@@ -105,7 +105,18 @@ h3 a{font-size:14px;font-weight:700;color:var(--ink);margin-left:8px}
 .sym p{font-size:14px;line-height:1.45}.sym .say{font-weight:700}
 .sym .turns{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .sym .turns button{background:#fff;font-size:18px;font-weight:800;padding:6px}.sym .turns [aria-pressed=true]{background:var(--hot);color:#fff}
-.sym .al{font-size:20px;font-weight:800;margin:2px 0}.hand .say{min-height:1.45em}.hand .turns button{grid-column:1/-1;font-size:16px;font-weight:700}
+/* 핑거트릭 */
+.reps{font-size:15px;font-weight:600;margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.reps b{font-weight:900;font-size:18px}.reps span{display:inline-flex;gap:5px}.reps i{width:14px;height:14px;border-radius:50%;border:2.5px solid currentColor}.reps .d{background:currentColor}.reps .n{background:var(--hot);box-shadow:0 0 0 2px #fff}
+.hands small{font-size:13px;font-weight:600;white-space:nowrap}.tks{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.ics{display:flex;flex-wrap:wrap;gap:3px}.case .ics svg{width:30px;height:32px;margin:0}.gp{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.hands{display:flex;gap:6px 14px;align-items:center;min-height:84px}.hands .next{margin:0;min-height:0;line-height:1.3}.hands svg{flex:none;width:186px;height:auto;display:block}.hands p{font-size:16px;font-weight:700;line-height:1.35}
+.dm{margin-top:10px;width:fit-content;max-width:100%}.dm button{white-space:nowrap;font-size:15px}
+.ctl.bt{grid-template-columns:1fr 1.15fr 1fr 1.7fr}.bt [data-b='1'],.bt [data-b='-1']{font-size:26px;line-height:1}.bpm{display:grid;place-content:center;text-align:center;font-size:13px;line-height:1.15;font-weight:600}.bpm b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.tpad{width:100%;height:clamp(250px,40vh,330px);background:var(--ink);color:#fff;border-radius:18px;padding:12px}.tpad b{display:block;font-size:clamp(58px,9vw,104px);line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.tpad span{font-size:18px}.tpad.run{background:var(--hot)}#deckC[data-dm=time] .chip{opacity:1;background:#fff;color:var(--ink)}#deckC[data-dm=time] .chip svg{--cell:#d5d7dc;--hit:#14161b;--ar:#fff}
+.res{margin-top:10px;font-weight:700}.res .row{margin-top:6px}.res .row button{border-color:transparent;color:var(--ink)}.res .row .go{background:var(--ink);color:#fff}.res dl{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0;font-size:14px}.res dt{font-weight:600}.res dd{margin:0;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#deckC:not([data-dm=follow]) .ctl.fo,#deckC:not([data-dm=beat]) .bt,#deckC:not([data-dm=time]) .tpad,#deckC:not([data-dm=time]) .res,#deckC[data-dm=time] :is(canvas,.views,.hands,.next),#deckC:not([data-dm=follow]) .spd,#deckC:not([data-dm=beat]) .lp{display:none}
+#tricks{padding-block:28px 60px}.trick{text-align:left;align-content:start;grid-template-rows:none}.trick b{font-size:19px;line-height:1.25;word-break:normal}.trick small{font-size:14px;font-weight:600}
+.grip{display:grid;gap:10px 30px;align-items:center;justify-items:start}.grip svg{width:210px;height:auto}.grip svg+svg{width:min(100%,300px)}.grip ul{margin:0;padding-left:20px}
+.fg .hs{grid-column:1/-1;margin-top:8px}.fg .hs svg{width:180px;height:auto}.fg .turns .go{grid-column:1/-1;font-size:16px;background:var(--ink);color:#fff}.fg .say{font-size:16px}
 .marks{display:grid;grid-template-columns:max-content 1fr;gap:10px 18px;margin:0;align-items:baseline}.marks dt{font-size:20px;font-weight:800}.marks dd{margin:0}
 #syms{padding-block:28px 60px}#deckA{padding-top:8px}
 .ver{margin-top:6px;font-size:13px}
@@ -136,17 +147,19 @@ h3 a{font-size:14px;font-weight:700;color:var(--ink);margin-left:8px}
 @media(min-width:800px){
   .deck{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center}
   canvas{height:clamp(340px,56vh,520px)}
-  .intro{grid-template-columns:150px 1fr}
+  .intro{grid-template-columns:150px 1fr}.grip{grid-template-columns:max-content 1fr}.gp{flex-wrap:nowrap}.grip svg+svg{width:300px}.tpad{height:clamp(300px,48vh,440px)}
 }
 @media(max-width:799px){
-  .info{display:contents}.deck{gap:0}.where{display:none}.deck h2{order:1}.tabs{order:1;margin-top:6px}.tip{order:2;margin-top:2px}.hold{order:2;margin-top:4px}.cv{order:3}.next{order:4;margin-top:6px}.ctl{order:5;margin-top:4px}.mode{order:6}.chips{order:7}.opts{order:8}.foot{order:9}
+  .info{display:contents}.deck{gap:0}.where{display:none}.deck h2,.reps{order:1}.tabs{order:1;margin-top:6px}.tip{order:2;margin-top:2px}.hold{order:2;margin-top:4px}.cv{order:3}.next,.deck .hands{order:4;margin-top:6px}.tpad{margin-top:10px}.dm{order:2;margin-top:6px}.res{order:5}.ctl{order:5;margin-top:4px}.mode{order:6}.chips{order:7}.opts{order:8}.foot{order:9}
 }
 @media(max-width:560px){
   header .wrap{gap:6px 8px;padding-block:10px 4px}h1{font-size:20px;flex:1}#steps{gap:0}#steps button{flex:1 1 0;text-align:center;font-size:13px;padding:5px 1px 4px}#view{margin-left:0;flex:1 1 100%}#deckB{padding-top:10px}.seg button{flex:1 1 auto;padding-inline:9px}
-  canvas{height:clamp(232px,38vh,318px)}.mode{width:100%}.tabs button{padding:6px 10px}#view button{font-size:15px;padding-inline:6px}
+  canvas{height:clamp(232px,38vh,318px)}.mode,.dm{width:100%}.dm button{padding-inline:6px}#deckC canvas{height:clamp(190px,28vh,300px)}.deck .hands{min-height:94px}.deck .hands svg{width:150px}.deck .hands .next{font-size:18px}.tabs button{padding:6px 10px}#view button{font-size:15px;padding-inline:6px}
   .ctl{grid-template-columns:1fr 1fr 1fr 1.7fr}.ctl button{padding-inline:4px}
   .cases{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
 }
+@media(max-width:560px) and (max-height:720px){#deckC canvas,.tpad{height:165px}.deck .hands{margin-top:2px}.deck .hands svg{width:138px}.deck .hands p{font-size:15px}}
+@media(max-width:350px){#view button{font-size:14px;padding-inline:3px}.fg .hands svg{width:160px}}
 </style>
 </head>
 <body>
@@ -156,13 +169,14 @@ h3 a{font-size:14px;font-weight:700;color:var(--ink);margin-left:8px}
   <header><div class="wrap">
     <h1>착착큐브</h1>
     <div class="seg" id="track" role="group" aria-label="배우는 과정"><button data-k="b">초보 7단계</button><button data-k="c">CFOP</button></div>
-    <div class="seg" id="view" role="group" aria-label="화면"><button data-k="learn">배우기</button><button data-k="solve">한 판 맞추기</button><button data-k="sym">전체 기호</button></div>
+    <div class="seg" id="view" role="group" aria-label="화면"><button data-k="learn">배우기</button><button data-k="solve">한 판 맞추기</button><button data-k="sym">전체 기호</button><button data-k="hand">핑거트릭</button></div>
   </div></header>
-  <div class="wrap"><nav id="steps" aria-label="단계"></nav><nav id="exs" aria-label="영상 예제 고르기" hidden></nav><div id="deckA"></div><div id="deckB" hidden></div></div>
+  <div class="wrap"><nav id="steps" aria-label="단계"></nav><nav id="exs" aria-label="바로 고르기" hidden></nav><div id="deckA"></div><div id="deckB" hidden></div><div id="deckC" hidden></div></div>
 </div>
 <main class="wrap">
   <section id="lesson"></section>
   <section id="syms" hidden></section>
+  <section id="tricks" hidden></section>
   <section id="solve" hidden>
     <button id="pad"><b id="clock">0.00</b><span id="padmsg">누르면 시작</span></button>
     <div class="laps" id="laps"></div>
@@ -612,24 +626,58 @@ const SYMS = [
   ['가운데 겹 돌리기', '바깥 면은 그대로 두고 사이에 낀 겹만 돌려요.', { M: ['세로 가운데 겹', 'L과 같은 방향'], S: ['앞뒤 사이 겹', 'F와 같은 방향'], E: ['가로 가운데 겹', 'D와 같은 방향'] }],
   ['두 겹 함께 돌리기', '소문자는 바깥 면과 바로 안쪽 겹을 함께 돌려요. 1-Look 영상에는 Rw처럼 w를 붙여 나와요. r과 Rw는 같은 뜻이에요.', { r: ['오른쪽 두 겹', '영상 표기 Rw'], l: ['왼쪽 두 겹', '영상 표기 Lw'], u: ['위쪽 두 겹', '영상 표기 Uw'], d: ['아래쪽 두 겹', '영상 표기 Dw'], f: ['앞쪽 두 겹', '영상 표기 Fw'], b: ['뒤쪽 두 겹', '영상 표기 Bw'] }],
   ['큐브 통째로 돌려 잡기', '조각은 하나도 안 섞이고 잡는 방향만 바뀌어요.', { x: ['앞면이 위로 가게', 'R과 같은 방향'], y: ['오른쪽 면이 앞으로 오게', 'U와 같은 방향'], z: ['윗면이 오른쪽으로 가게', 'F와 같은 방향'] }]];
-// 여러 공식에 들어 있는 손기술. 6번 하면 처음으로 돌아온다
-const HANDS = [['오른손 기본기', "R U R' U'", '초보 2단계에서 쓰던 그 공식이에요. OLL과 PLL 곳곳에 들어 있어요.'], ['왼손 기본기', "L' U' L U", '오른손 기본기를 거울에 비춘 모양이에요.'],
-  ['슬레지해머', "R' F R F'", 'F2L과 OLL에서 조각을 뒤집을 때 자주 써요.'], ['쑨(Sune)', "R U R' U R U2 R'", '초보 5단계 공식에서 마지막 U만 뺀 것이에요.']];
+/* 핑거트릭 — h 왼손 L·오른손 R, f 쓰는 손가락 차례(0 엄지, 1 검지, 2 중지, 3 약지, 4 새끼), w 손목(1 위로, -1 아래로), v:1 강의 속 손을 보고 확인한 것.
+   v가 없는 것은 손이 가려서 안 보이거나 강의에 안 나와서 널리 쓰는 방법으로 적었다 */
+const FING = {
+  R: { h: 'R', w: 1, t: '오른손목을 위로 돌려요', v: 1 }, "R'": { h: 'R', w: -1, t: '오른손목을 아래로 돌려요', v: 1 }, R2: { h: 'R', w: 1, x2: 1, t: '오른손목을 크게, 반 바퀴를 한 번에' },
+  L: { h: 'L', w: -1, t: '왼손목을 아래로 돌려요', v: 1 }, "L'": { h: 'L', w: 1, t: '왼손목을 위로 돌려요', v: 1 }, L2: { h: 'L', w: -1, x2: 1, t: '왼손목을 크게, 반 바퀴를 한 번에' },
+  U: { h: 'R', f: [1], t: '오른손 검지로 당겨요', v: 1 }, "U'": { h: 'L', f: [1], t: '왼손 검지로 당겨요', v: 1 }, U2: { h: 'R', f: [1, 2], t: '오른손 검지, 중지로 연달아 당겨요' },
+  D: { h: 'L', f: [3], t: '왼손 약지로 당겨요', v: 1 }, "D'": { h: 'R', f: [3], t: '오른손 약지로 당겨요' }, D2: { h: 'L', f: [3, 4], t: '왼손 약지, 새끼로 연달아 당겨요', v: 1 },
+  F: { h: 'R', f: [1], t: '오른손 검지로 오른쪽 위를 당겨 내려요', v: 1 }, "F'": { h: 'R', f: [0], t: '오른손 엄지로 오른쪽 아래를 밀어 올려요', v: 1 }, F2: { h: 'R', f: [1], x2: 1, t: '오른손 검지로 두 번 당겨 내려요' },
+  B: { h: 'R', f: [1], t: '큐브를 앞으로 기울이고 U처럼 오른손 검지로' }, "B'": { h: 'L', f: [1], t: "큐브를 앞으로 기울이고 U'처럼 왼손 검지로" }, B2: { h: 'R', f: [1, 2], t: '큐브를 앞으로 기울이고 U2처럼 오른손 검지, 중지로' },
+  M: { h: 'L', f: [1], t: '편한 손 검지로 뒤쪽 위를 앞으로 당겨요' }, "M'": { h: 'R', f: [3], t: '오른손 약지로 뒤쪽을 당겨 내려요' }, M2: { h: 'R', f: [3, 2], t: '오른손 약지, 중지로 연달아 당겨 내려요', v: 1 },
+  S: { h: 'R', f: [1], t: '오른손 검지로 사이 겹만 당겨 내려요', v: 1 }, "S'": { h: 'R', f: [0], t: '오른손 엄지로 사이 겹만 밀어 올려요' },
+  r: { h: 'R', w: 1, t: '고쳐 잡지 말고, 오른손목을 위로', v: 1 }, "r'": { h: 'R', w: -1, t: '고쳐 잡지 말고, 오른손목을 아래로', v: 1 }, r2: { h: 'R', w: 1, x2: 1, t: '오른손목을 크게, 반 바퀴를 한 번에' },
+  l: { h: 'L', w: -1, t: '고쳐 잡지 말고, 왼손목을 아래로' }, "l'": { h: 'L', w: 1, t: '고쳐 잡지 말고, 왼손목을 위로', v: 1 },
+  f: { h: 'R', f: [1], t: '오른손 검지로 두 겹을 함께 당겨 내려요', v: 1 }, "f'": { h: 'R', f: [0], t: '오른손 엄지로 두 겹을 함께 밀어 올려요', v: 1 },
+  u: { h: 'R', f: [1], t: '오른손 검지로 두 겹을 함께 당겨요', v: 1 }, "u'": { h: 'L', f: [1], t: '왼손 검지로 두 겹을 함께 당겨요' },
+  d: { h: 'L', f: [3], t: '왼손 약지로 두 겹을 함께 당겨요', v: 1 }, "d'": { h: 'R', f: [3], t: '오른손 약지로 두 겹을 함께 당겨요' },
+  x: { h: 'R', w: 1, t: '왼손을 살짝 풀고, 오른손목을 위로', v: 1 }, "x'": { h: 'R', w: -1, t: '왼손을 살짝 풀고, 오른손목을 아래로' },
+  y: { h: 'LR', t: '두 손으로 큐브를 통째로 왼쪽으로' }, "y'": { h: 'LR', t: '두 손으로 큐브를 통째로 오른쪽으로' }, y2: { h: 'LR', x2: 1, t: '두 손으로 큐브를 통째로 반 바퀴' } };
+const FMEMO = { B: '뒷면이 위로 오게 기울이면 U와 똑같아져요.', M: '뒤쪽을 아래로 당기면 앞에서는 위로 올라와요. 엄지는 앞면에서 떼지 않아요.' };
+// 어느 화면에 어떤 기호를 보여 줄지. 이 앱의 공식에 나오는 것만 둔다
+const FSET = { b: [['한 겹', 'RLUDFB'], ['돌려 잡기', 'y']], c: [['한 겹', 'RLUDFB'], ['가운데 겹', 'MS'], ['두 겹', 'rlfud'], ['돌려 잡기', 'xy']] };
+// 묶음: n번 되풀이하면 처음 모양으로 돌아온다 (tests/check.mjs가 확인)
+const PF = 'fCW3GsaNJ8U', TRICKS = [
+  { id: 'right', s: '오른손', name: '오른손 기본기', alg: "R U R' U'", n: 6, tip: '가장 많이 쓰는 묶음이에요. 손목과 검지를 번갈아 써요.' },
+  { id: 'left', s: '왼손', name: '왼손 기본기', alg: "L' U' L U", n: 6, tip: '오른손 기본기를 거울에 비춘 모양이에요. 느려도 괜찮으니 오른손만큼 자주 해요.' },
+  { id: 'sune', s: '쑨', name: '쑨(Sune)', alg: "R U R' U R U2 R'", n: 6, tip: 'U2에서 검지 다음에 중지가 바로 따라오게 해요.' },
+  { id: 'corner', s: '7단계', name: '7단계 묶음', alg: "R' D' R D", n: 6, on: 'b', tip: '초보 7단계는 거의 이 묶음을 되풀이하는 거예요. 약지가 처음에는 어색해요.' },
+  { id: 'anti', s: '거꾸로 쑨', name: '거꾸로 쑨', alg: "R U2 R' U' R U' R'", n: 6, on: 'c', tip: '쑨을 거꾸로 돌리는 공식이에요. 왼손 검지를 많이 써요.' },
+  { id: 'sledge', s: '슬레지해머', name: '슬레지해머', alg: "R' F R F'", n: 6, on: 'c', tip: 'F는 검지로 당기고, 돌아올 때는 엄지로 밀어요.' },
+  { id: 'line', s: { b: '십자가', c: '일자' }, name: { b: '십자가 공식', c: '일자 공식' }, alg: "F (R U R' U') F'", n: 6, tip: { b: '초보 4단계 공식이에요. 오른손 기본기를 F로 감싼 모양이에요.', c: '2-Look OLL의 일자 공식이에요. 오른손 기본기를 F로 감싼 모양이에요.' }, v: { c: ['Jt2yRE_HdrE', 78] } },
+  { id: 'in1', s: "R U R'", name: 'F2L 넣기 1', alg: "R U R'", n: 4, on: 'c', tip: 'F2L에서 쌍을 넣거나 꺼낼 때 늘 나와요.' },
+  { id: 'in2', s: "R U' R'", name: 'F2L 넣기 2', alg: "R U' R'", n: 4, on: 'c', tip: '짝이 된 쌍을 넣는 마지막 세 동작이에요.' },
+  { id: 'dot', s: '점', name: '점 공식', alg: "F (R U R' U') S (R U R' U') f'", n: 6, on: 'c', tip: 'S는 검지, f\'는 엄지예요. 가운데 S에서 멈칫하지 않게 해요.', v: { c: ['Jt2yRE_HdrE', 108] } },
+  { id: 'ua', s: 'U펌', name: 'Ua 펌', alg: "(M2 U M') U2 (M U M2)", n: 3, on: 'c', tip: 'M2는 약지, 중지로 두 번 튕겨요. 가운데 겹 연습에 좋아요.', v: { c: [PF, 3] } },
+  { id: 'aa', s: 'A펌', name: 'Aa 펌', alg: "x (R' U R') D2 (R U' R') D2 R2 x'", n: 3, on: 'c', tip: 'D2를 약지로 두 번 하면 느려요. 약지 다음에 새끼예요.', v: { c: [PF, 19] } },
+  { id: 'h', s: 'H펌', name: 'H 펌', alg: '(M2 U M2) U2 (M2 U M2)', n: 2, on: 'c', tip: 'M2를 네 번 해요. 엄지는 앞면에서 떼지 않아요.', v: { c: [PF, 11] } },
+  { id: 't', s: 'T펌', name: 'T 펌', alg: "(R U R' U') (R' F R2) (U' R' U') (R U R' F')", n: 2, on: 'c', tip: '오른손 기본기로 시작해서 긴 공식을 끊지 않고 이어요.', v: { c: [PF, 57] } }];
 const MARKS = [["R'", '작은따옴표는 반대 방향이에요. 프라임이라고 읽어요.'], ['R2', '숫자 2는 같은 쪽으로 두 번, 곧 반 바퀴예요.'], ["(R U R' U')", '괄호는 돌리는 동작이 아니라, 외우기 좋게 묶은 표시예요.'], ["d'", "두 겹도 똑같이 '와 2를 붙여요."]];
 </script>
 <script id="app">
 /* 4) 저장소 — 이 기기에만 남는다. 막혀 있어도 앱은 그대로 돈다 */
 const KEY = 'cube_trainer_v1', VER = document.querySelector('meta[name=app-version]').content;
-const save = Object.assign({ v: 1, track: 'b', view: 'learn', at: {}, show: { b: 'word', c: 'sym' }, speed: { b: 850, c: 480 }, sound: true, learn: {}, alt: {}, solves: { b: [], c: [] }, lapOn: false, hide: false }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
+const save = Object.assign({ v: 1, track: 'b', view: 'learn', at: {}, show: { b: 'word', c: 'sym' }, speed: { b: 850, c: 480 }, sound: true, learn: {}, alt: {}, solves: { b: [], c: [] }, lapOn: false, hide: false, tk: {}, dm: 'follow', bpm: {}, hand: {}, loop: false }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* 저장이 막힌 브라우저 */ } };
 const $ = id => document.getElementById(id), steps = () => save.track === 'b' ? BASIC : CFOP;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /* 5) 소리 (파일 없이) */
 const Sound = (() => { let ctx = null;
-  const tone = (f, d, w, v) => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); const t = ctx.currentTime + w, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f;
+  const tone = (f, d, w, v) => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume().catch(() => { /* 소리 장치가 없는 곳 */ }); const t = ctx.currentTime + w, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f;
       g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .03); } catch { /* 소리를 못 쓰는 곳 */ } };
-  return { tick: () => save.sound && tone(330, .07, 0, .1), done: () => save.sound && [523, 659, 784].forEach((f, i) => tone(f, .2, i * .1, .12)), win: () => save.sound && [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, i * .12, .15)) }; })();
+  return { tick: () => save.sound && tone(330, .07, 0, .1), wake: () => save.sound && tone(440, .02, 0, .0002), beat: hi => save.sound && tone(hi ? 1320 : 880, .05, 0, .2), done: () => save.sound && [523, 659, 784].forEach((f, i) => tone(f, .2, i * .1, .12)), win: () => save.sound && [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, i * .12, .15)) }; })();
 
 /* 6) 그리기 — 돌아가는 층을 기준으로 세 겹으로 나눠 먼 겹부터 그리면 가려짐이 항상 맞다 */
 const COL = { U: [255, 213, 0], D: [247, 247, 243], F: [0, 158, 74], B: [10, 82, 214], R: [255, 122, 0], L: [208, 28, 40] }, GRAY = [139, 145, 155], CAM = 9, HOME = { yaw: -.56, pitch: .52 };
@@ -670,7 +718,7 @@ function scene(s, mask, view, size, turn, hot, next) {
     // 들어가는 쪽과 나오는 쪽 가운데 왼쪽·아래에 가까운 곳을 고른다. 오른쪽 위는 뒤에서 본 작은 큐브 자리다
     const e = [end(A, neg(B), -1), two ? end(B, neg(A), 1) : end(A, B, 1)].sort((x, y) => (x.p[0] - x.p[1] * .5) - (y.p[0] - y.p[1] * .5))[0];
     return { at: e.p, dir: e.d, into: e.s < 0, k, twice: Math.abs(m.a) === 2 }; };
-  return { out, arrow, guide };
+  return { out, arrow, guide, P };
 }
 const poly = (p, s) => `<polygon points="${p.pts.map(q => q.map(v => (v + s / 2).toFixed(1)).join()).join(' ')}" fill="${p.fill}"/>`;
 const iso = (s, mask) => `<svg viewBox="0 0 110 110" aria-hidden="true">${scene(s, mask, HOME, 110).out.map(p => poly(p, 110)).join('')}</svg>`;
@@ -719,6 +767,7 @@ class Deck {
     this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(this.cv); }
   // c = { where, name, tip, s0:시작 모양, set:섞는 동작, alg:공식, mask, hold, hidden:답 가리기, foot:html, start:'alg'|'set',
   //       cam:처음 각도, pic:왼쪽 위에 함께 보일 위에서 본 그림, tabs:공식 고르기 html, parts:[{ from, to, name, tip, keys:반짝일 조각, sw:색 }] 영상 풀이를 한 단계씩 }
+  seen() { return [this.cv, this.q('.ctl')]; }
   load(c) { this.c = c; this.q('.pc').innerHTML = c.pic || ''; this.q('.pc').hidden = !c.pic; this.k = 0; this.hidden = !!c.hidden; this.cam = c.cam || HOME; this.view = { ...this.cam }; for (const [s, t] of [['.where', c.where], ['h2', c.name]]) { this.q(s).textContent = t || ''; this.q(s).hidden = !t; } this.q('.mode').hidden = !(c.set && c.set.length && c.alg); this.mode(c.start || (c.alg ? 'alg' : 'set')); }
   foot() { this.q('.foot').innerHTML = this.c.foot ? this.c.foot() : ''; this.q('.foot').hidden = !this.c.foot; }
   mode(m) { this.stop(); this.m = m; const c = this.c, mv = c[m]; this.mv = mv; this.mask = m === 'alg' ? c.mask : 'all'; let s = m === 'alg' ? mv0(c) : c.s0; this.st = [s]; for (const x of mv) this.st.push(s = Cube.turn(s, x)); this.i = 0; this.P = m === 'alg' && c.parts || null; this.k = 0;
@@ -729,12 +778,14 @@ class Deck {
     t.innerHTML = P ? P.map((p, i) => `<button data-p="${i}" aria-pressed="${i === this.k}" aria-label="${p.name}">${i + 1}<span class="sw">${p.sw.map(c => `<i style="background:rgb(${COL[c]})"></i>`).join('')}</span></button>`).join('') : t.hidden ? '' : this.c.tabs();
     const tip = this.q('.tip'); tip.innerHTML = p ? `<b>${p.name}.</b> ${esc(p.tip)}` : esc(this.c.tip || ''); tip.hidden = !tip.innerHTML; this.foot(); this.pulse(); }
   pulse() { if (this.tm || CALM.matches || !this.hot) return; const f = () => { this.tm = 0; if (!this.hot || !this.cv.offsetParent) return; if (!this.an) this.draw(); this.tm = setTimeout(() => requestAnimationFrame(f), 45); }; f(); }
-  chips() { const how = save.show[save.track], hide = this.hidden && this.m === 'alg', gs = [], p = this.P && this.P[this.k]; this.mv.forEach((m, i) => { if (p && (i < p.from || i >= p.to)) return; const k = p ? 0 : this.m === 'set' ? i >> 2 : m.g, l = gs[gs.length - 1]; if (l && l.k === k) l.a.push([m, i]); else gs.push({ k, a: [[m, i]] }); });
+  // 지금 보여 줄 동작의 범위(예제 한 단계, 또는 되풀이 한 번)
+  win() { return this.P ? this.P[this.k] : null; }
+  chips() { const how = save.show[save.track], hide = this.hidden && this.m === 'alg', gs = [], p = this.win(); this.mv.forEach((m, i) => { if (p && (i < p.from || i >= p.to)) return; const k = this.P ? 0 : this.m === 'set' ? i >> 2 : m.g, l = gs[gs.length - 1]; if (l && l.k === k) l.a.push([m, i]); else gs.push({ k, a: [[m, i]] }); });
     this.q('.chips').innerHTML = hide ? `<button class="chip" data-a="reveal"><b>답 보기 (${this.mv.length}번)</b></button>` : gs.map(g => `<span>${g.a.map(([m, i]) => `<button class="chip" data-i="${i}" aria-label="${word(m)} (${m.t})">${how === 'sym' ? `<b>${m.t}</b>` : icon(m) + (how === 'both' ? `<b>${m.t}</b>` : '') + word(m).replace(/ (?=\S+( \S+)?$)/, '<br>')}</button>`).join('')}</span>`).join('');
     this.q('[data-o=show]').value = how; this.q('[data-o=speed]').value = save.speed[save.track]; this.q('[data-o=sound]').checked = save.sound; this.sync(); }
   reveal() { this.hidden = false; this.chips(); }
   sync() { if (this.P) { let k = this.P.findIndex(p => this.i < p.to); if (k < 0) k = this.P.length - 1; if (k !== this.k) { this.k = k; this.step(); this.chips(); return; } }
-    const n = this.mv.length, i = this.i, p = this.P && this.P[this.k], hide = this.hidden && this.m === 'alg', box = this.q('.chips'); box.querySelectorAll('[data-i]').forEach(b => { b.classList.toggle('done', +b.dataset.i < i); b.classList.toggle('now', +b.dataset.i === i); });
+    const n = this.mv.length, i = this.i, p = this.win(), hide = this.hidden && this.m === 'alg', box = this.q('.chips'); box.querySelectorAll('[data-i]').forEach(b => { b.classList.toggle('done', +b.dataset.i < i); b.classList.toggle('now', +b.dataset.i === i); });
     const now = box.querySelector('.now') || box.querySelector('[data-i]:last-child'); if (now) { const a = now.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - 40; }
     const m = this.mv[i], how = save.show[save.track]; this.q('.next').textContent = hide ? '먼저 스스로 생각해 봐요.' : m ? `${p ? `${i - p.from + 1}/${p.to - p.from}` : `${i + 1}/${n}`}  ${how === 'sym' ? m.t : word(m) + (how === 'both' ? ` (${m.t})` : '')}` : this.m === 'set' ? this.c.setDone || '이 모양이 됐으면 공식을 따라 해 봐요.' : this.c.algDone || '다 됐어요!';
     for (const [a, off] of [['first', !i], ['back', !i], ['fwd', i >= n || hide], ['play', hide]]) this.q(`[data-a=${a}]`).disabled = off; this.q('[data-a=play]').textContent = this.auto ? '멈춤' : i >= n && n ? '다시' : '자동'; this.draw(); }
@@ -743,7 +794,7 @@ class Deck {
   home() { this.view = { ...this.cam }; this.draw(); } flip() { this.view = this.view.pitch > 0 ? { yaw: HOME.yaw, pitch: -.6 } : { ...this.cam }; this.draw(); }
   stop() { if (this.an) { this.i = this.an.to; this.an = null; } if (this.auto) { clearTimeout(this.auto); this.auto = 0; } }
   play() { if (this.auto) { this.stop(); this.sync(); return; } if (this.i >= this.mv.length) this.i = 0; this.auto = 1; this.go(1); }
-  go(d) { const to = this.i + d; if (to < 0 || to > this.mv.length) { this.sync(); return; } const m = this.mv[Math.min(this.i, to)]; Sound.tick(); this.an = { m, d, to, base: Math.min(this.i, to), t: performance.now(), ms: save.speed[save.track] * .62 * (Math.abs(m.a) === 2 ? 1.35 : 1) }; this.mark(to); this.frame(); }
+  go(d) { const to = this.i + d; if (to < 0 || to > this.mv.length) { this.sync(); return; } const m = this.mv[Math.min(this.i, to)]; if (!this.pace) Sound.tick(); this.an = { m, d, to, base: Math.min(this.i, to), t: performance.now(), ms: this.pace || save.speed[save.track] * .62 * (Math.abs(m.a) === 2 ? 1.35 : 1) }; this.mark(to); this.frame(); }
   mark(to) { this.root.querySelectorAll('.chip[data-i]').forEach(b => { b.classList.toggle('now', +b.dataset.i === Math.min(this.i, to)); }); }
   frame() { if (!this.an) return; if (performance.now() - this.an.t >= this.an.ms) { this.i = this.an.to; const end = this.an.d > 0 && (this.i === this.mv.length || !!this.P && this.P.some(p => p.to === this.i)); this.an = null; if (end) { this.auto = 0; Sound.done(); } this.sync(); if (this.auto) this.auto = setTimeout(() => this.go(1), save.speed[save.track] * .3); return; } this.draw(); requestAnimationFrame(() => this.frame()); }
   // 위에서 본 그림 자리: 큐브 왼쪽 [너비, 0]이나 큐브 위쪽 [0, 높이] 가운데 큐브가 더 커지는 쪽
@@ -782,7 +833,67 @@ function made(c0) { const c = alt(c0), key = c.id + '|' + c.alg; if (memo.has(ke
   // 공식 안에 큐브를 돌려 잡는 동작(x·y·z, 또는 되돌리지 않는 두 겹 돌리기)이 있으면, 그대로 따라 했을 때 목표가 되는 시작 방향을 고른다
   const raw = Cube.run(Cube.solved(), inv), tilt = ['U', 'F'].some(f => Cube.col(raw, Cube.CENTER[f]) !== f), tries = tilt || inv.some(m => 'xyz'.includes(m.m)) ? ['', 'y', 'y2', "y'"].map(r => Cube.plain([...Cube.parse(r), ...inv])) : [inv], set = tries.find(t => !GOAL[g] || GOAL[g](Cube.run(Cube.run(Cube.solved(), t), alg))) || tries[0];
   const m = { set, alg, s: Cube.run(Cube.solved(), set) }; memo.set(key, m); return m; }
-const deckA = new Deck($('deckA')), deckB = new Deck($('deckB'));
+
+/* 핑거트릭 — 두 손을 손등 쪽에서 본 그림. 쓰는 손가락(또는 손목)만 분홍 */
+const TIPS = [[[70, 92], [93, 66]], [[67, 68], [75, 33]], [[55, 66], [55, 25]], [[43, 68], [36, 31]], [[32, 72], [18, 46]]], FNAME = ['엄지', '검지', '중지', '약지', '새끼'];
+function handPic(t, names) { const f = t && FING[t], two = f && (f.x2 || t.endsWith('2')), ink = '#14161b'; let h = '';
+  for (const side of ['L', 'R']) { const on = !!f && f.h.includes(side), X = x => side === 'L' ? x : 216 - x, ln = ([a, b]) => `M${X(a[0])} ${a[1]}L${X(b[0])} ${b[1]}`, used = i => on && !!f.f && f.f.includes(i), palm = on && !f.f, px = X(50), all = TIPS.map(ln);
+    h += `<path d="${all.join('')}" stroke="${ink}" stroke-width="15.5"/><rect x="${px - 24}" y="64" width="48" height="44" rx="14" fill="${ink}" stroke="${ink}" stroke-width="4.5"/><rect x="${px - 24}" y="64" width="48" height="44" rx="14" fill="${palm ? '#e4006d' : '#fff'}"/>` + all.map((d, i) => `<path d="${d}" stroke="${used(i) ? '#e4006d' : '#fff'}" stroke-width="11"/>`).join('');
+    if (palm) { const r = f.h === 'LR' ? (t === "y'" ? 90 : -90) : f.w > 0 ? 0 : 180; h += `<g transform="translate(${px - (f.x2 ? 9 : 0)} 87) rotate(${r})"><path d="M0 12V-3" stroke="#fff" stroke-width="5"/><path d="M0-14 8-1H-8z" fill="#fff"/></g>${f.x2 ? `<text x="${px + 11}" y="93" fill="#fff">2</text>` : ''}`; }
+    if (names) h += TIPS.map((q, i) => `<text x="${X(q[1][0])}" y="${q[1][1] - 13}" font-size="9.2">${FNAME[i]}</text>`).join('');
+    else if (on && f.f && two) h += f.f.length > 1 ? f.f.map((i, n) => `<text x="${X(TIPS[i][1][0])}" y="${TIPS[i][1][1] - 11}">${n + 1}</text>`).join('') : `<text x="${X(TIPS[f.f[0]][1][0])}" y="${TIPS[f.f[0]][1][1] - 11}">×2</text>`; }
+  return `<svg viewBox="0 0 216 112" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${h.replace(/<text /g, '<text text-anchor="middle" font-weight="900" ').replace(/(<text [^>]*?)>/g, (_, a) => a + (a.includes('fill=') ? '' : ' fill="currentColor"') + (a.includes('font-size=') ? '' : ' font-size="16"') + '>')}</svg>`; }
+const gripPic = () => { const { out, P } = scene(Cube.solved(), () => false, HOME, 150), at = p => P(p).map(v => +(v + 75).toFixed(1)); return `<svg viewBox="0 0 150 150" aria-hidden="true">${out.map(p => poly(p, 150)).join('')}${[['엄지', [-.7, -.95, 1.5]], ['엄지', [.75, -.95, 1.5]], ['검지', [-1, 1.5, -1.25]], ['검지', [1, 1.5, -1.25]]].map(([n, p]) => { const [x, y] = at(p); return `<circle cx="${x}" cy="${y}" r="13" fill="#e4006d" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 3.4}" text-anchor="middle" font-size="9.6" font-weight="800" fill="#fff">${n}</text>`; }).join('')}</svg>`; };
+const fsay = t => `${esc(FING[t].t)}${FING[t].v ? '' : ' <small>(널리 쓰는 방법)</small>'}`;
+// 고른 묶음이나 한 동작. 한 동작은 네 번(두 번 돌리기는 두 번)이면 제자리
+// M2는 약지로 뒤쪽을 두 번 당겨 내리므로 앞에서 보면 위로 두 번이다 (결과는 같다)
+const fmv = m => m.t === 'M2' ? { ...Cube.mk('M', -2), g: m.g } : m, tricks = () => TRICKS.filter(t => !t.on || t.on === save.track).map(t => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, typeof v === 'string' || Array.isArray(v) || typeof v === 'number' ? v : v[save.track]]))), letters = () => FSET[save.track].flatMap(([, a]) => [...a]), forms = k => [k, k + "'", k + '2'].filter(t => FING[t]);
+function trickOf(id) { const t = tricks().find(t => t.id === id); if (t) return t;
+  const m = /^m:(.+)$/.exec(id || ''), a = m && m[1]; if (!a || !FING[a] || !letters().includes(a[0])) return trickOf('right'); const n = a.endsWith('2') ? 2 : 4; return { id, one: a[0], name: `한 동작: ${save.show[save.track] === 'sym' ? a : word(Cube.parse(a)[0])}`, alg: a, n, tip: FMEMO[a[0]] || '' }; }
+const CPS = t => Cube.parse(t.alg).filter(m => !'xyz'.includes(m.m)).length * t.n;
+
+class Drill extends Deck {
+  constructor(root) { super(root); const el = (cls, tag, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+    this.q('.ctl').classList.add('fo'); this.q('[data-o=speed]').parentNode.classList.add('spd'); this.q('h2').after(el('reps', 'p', '')); this.q('.tip').after(el('seg dm', 'div', '<button data-dm="follow">따라 하기</button><button data-dm="beat">박자 맞추기</button><button data-dm="time">시간 재기</button>')); this.q('.dm').setAttribute('role', 'group');
+    this.q('.views').after(el('tpad', 'button', '<b>0.00</b><span></span>')); { const h = el('hands', 'div', '<div class="hp"></div><div class="ht"><p class="fs"></p></div>'); this.q('.chips').after(h); h.querySelector('.ht').prepend(this.q('.next')); } this.q('.ctl').after(el('ctl bt', 'div', '<button data-b="-1" aria-label="느리게">−</button><div class="bpm"></div><button data-b="1" aria-label="빠르게">＋</button><button data-b="go" class="go">시작</button>'), el('res', 'div', ''));
+    this.q('.opts').append(el('lp', 'label', '<input type="checkbox" data-loop> 끝나면 이어서 계속'));
+    this.bt = null; this.t0 = 0; this.ms = 0; this.pace = 0;
+    root.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.dm) this.set(d.dm); else if (d.b === 'go') this.beat(); else if (d.b) this.tune(+d.b); else if (d.res) this.answer(+d.res); });
+    root.addEventListener('change', e => { if ('loop' in e.target.dataset) { save.loop = e.target.checked; keep(); } });
+    const p = this.q('.tpad'); p.addEventListener('pointerdown', e => { e.preventDefault(); this.pad(); }); p.addEventListener('click', e => { if (e.detail === 0) this.pad(); }); }
+  open(id) { const t = this.K = trickOf(id), one = Cube.parse(t.alg).map(fmv); this.len = one.length; this.r = 0; this.key = `${save.track}.${t.id}`; this.ms = 0;
+    const alg = Array.from({ length: t.n }, (_, k) => one.map(m => ({ ...m, g: m.g + k * 100 }))).flat();
+    this.load({ where: '핑거트릭', name: t.name, tip: t.tip, s0: Cube.solved(), set: null, alg, mask: 'all', algDone: `${t.n}번 끝!`, foot: t.v ? () => link(t.v) : null,
+      tabs: t.one ? () => forms(t.one).map(a => `<button data-tk="m:${a}" aria-pressed="${a === t.alg}">${a}</button>`).join('') : null }); this.set(save.dm); }
+  get dm() { return save.dm; } get busy() { return !!(this.bt || this.t0); }
+  seen() { return save.dm === 'time' ? [this.q('.tpad')] : [this.cv, this.q(save.dm === 'beat' ? '.bt' : '.ctl')]; }
+  set(m) { this.stop(); save.dm = m; keep(); this.root.dataset.dm = m; this.ms = 0; this.q('.dm').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dm === m)); this.q('[data-loop]').checked = save.loop; this.q('.tpad b').textContent = '0.00'; this.jump(0); this.tempo(); this.result(); }
+  win() { const from = this.r * this.len; return { from, to: from + this.len }; }
+  jump(k) { if (this.t0) return; super.jump(k); }
+  stop() { super.stop(); if (this.bt) { clearTimeout(this.bt.id); this.bt = null; this.pace = 0; this.tempo(); } if (this.t0) { this.t0 = 0; clearInterval(this.tk); this.face(); } }
+  sync() { const r = Math.min(this.K.n - 1, this.i / this.len | 0); if (r !== this.r) { this.r = r; this.chips(); return; } super.sync(); this.hint(this.i); }
+  mark(to) { super.mark(to); this.hint(Math.min(this.i, to)); }
+  // 지금 할 동작의 손가락과 몇 번째인지
+  hint(i) { const m = this.mv[i], n = this.K.n, end = !m; this.q('.hp').innerHTML = handPic(m && m.t); this.q('.fs').textContent = m ? FING[m.t].t : '처음 모양으로 돌아왔어요.';
+    this.q('.reps').innerHTML = save.dm === 'time' ? `<b>${n}번</b> 되풀이하면 처음 모양이에요` : `<b>${end ? n : this.r + 1}번째</b> / ${n}번 <span aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${end || k < this.r ? 'd' : k === this.r ? 'n' : ''}"></i>`).join('')}</span>`; }
+  // 박자 맞추기: 네 박을 세고 한 박에 한 동작. 시각은 처음부터 쌓아 재므로 밀리지 않는다
+  get bpm() { return save.bpm[this.key] || (save.track === 'b' ? 50 : 70); }
+  tune(d) { save.bpm[this.key] = Math.max(30, Math.min(360, this.bpm + d * 10)); keep(); this.tempo(); }
+  tempo() { this.q('.bpm').innerHTML = `<b>${this.bpm}</b>1분에 몇 박`; this.q('[data-b="-1"]').disabled = this.bpm <= 30; this.q('[data-b="1"]').disabled = this.bpm >= 360; this.q('[data-b=go]').textContent = this.bt ? '멈춤' : '시작'; }
+  beat() { if (this.bt) { this.stop(); this.sync(); return; } this.jump(0); Sound.wake(); /* 아이폰은 누른 순간에만 소리를 켤 수 있다 */ this.bt = { k: 0, t: performance.now() + 60, id: 0 }; this.tempo(); this.bt.id = setTimeout(() => this.pulseBeat(), 60); }
+  pulseBeat() { const b = this.bt; if (!b) return; const gap = 60000 / this.bpm; if (this.an) { this.i = this.an.to; this.an = null; this.sync(); }
+    if (b.k < 4) { this.q('.next').textContent = `준비 ${4 - b.k}`; Sound.beat(!b.k); }
+    else { if (this.i >= this.mv.length) { if (!save.loop) { this.stop(); this.sync(); this.q('.fs').textContent = '큐브가 맞춰졌으면 ＋를 눌러 조금 빠르게 해 봐요.'; return; } this.i = 0; this.sync(); } Sound.beat(!(this.i % this.len)); this.pace = Math.min(gap * .75, 420); this.go(1); }
+    b.k++; b.t = Math.max(b.t + gap, performance.now() - gap); b.id = setTimeout(() => this.pulseBeat(), Math.max(0, b.t - performance.now())); }
+  // 시간 재기: 앱은 실물 큐브를 볼 수 없으니, 맞게 했는지는 스스로 확인한다
+  face() { const p = this.q('.tpad'); p.classList.toggle('run', !!this.t0); p.querySelector('b').textContent = fmt(this.t0 ? performance.now() - this.t0 : this.ms); p.querySelector('span').textContent = this.t0 ? `${this.K.n}번 다 돌리면 누르기` : '누르면 시작'; }
+  pad() { const now = performance.now(); if (!this.t0) { if (this.ms && now - this.at < 900) return; this.ms = 0; this.t0 = now; Sound.tick(); this.face(); this.result(); this.tk = setInterval(() => this.face(), 47); return; }
+    if (now - this.t0 < 300) return; clearInterval(this.tk); this.ms = Math.round(now - this.t0); this.t0 = 0; this.at = now; this.ask = 1; Sound.tick(); this.face(); this.result(); }
+  answer(ok) { if (!this.ms) return; const h = save.hand[this.key], best = h && h.best; if (ok) { save.hand[this.key] = { best: Math.min(this.ms, best || Infinity), last: this.ms, n: (h ? h.n : 0) + 1 }; keep(); (best && this.ms < best ? Sound.win : Sound.done)(); bests(); } this.ask = 0; this.said = !ok ? '기록은 남기지 않았어요. 큐브를 다시 맞추고 조금 천천히 해 봐요.' : best && this.ms < best ? '가장 빠른 기록이에요!' : ''; this.result(); this.said = ''; }
+  result() { const h = save.hand[this.key], box = this.q('.res'), per = ms => (CPS(this.K) / ms * 1000).toFixed(1); if (!this.t0) this.face();
+    box.innerHTML = this.t0 ? '' : this.ms && this.ask ? '큐브가 처음 모양으로 돌아왔나요?<div class="row"><button class="go" data-res="1">돌아왔어요</button><button data-res="0">섞였어요</button></div>' : `${this.said ? `<p>${this.said}</p>` : ''}${h ? `<dl>${[['가장 빠른 기록', fmt(h.best)], ['방금 기록', fmt(h.last)], ['가장 빠를 때', `1초에 ${per(h.best)}번`]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : this.said ? '' : `<p>다 맞춘 큐브를 잡고 시작해요. ${this.K.n}번 되풀이한 다음 누르면 시간이 나와요.</p>`}`; }
+}
+const deckC = new Drill($('deckC')), deckA = new Deck($('deckA')), deckB = new Deck($('deckB')), dk = () => save.view === 'hand' ? deckC : deckA;
 let step, cur;
 const cases = s => s.groups.flatMap(g => g.cases), clock = t => `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
 const link = (v, like) => v ? `<a href="https://www.youtube.com/watch?v=${v[0]}&t=${v[1]}s" target="_blank" rel="noopener">${like ? '비슷한 모양 ' : ''}영상 ${v[1] ? clock(v[1]) + '부터 ' : ''}보기</a>` : '';
@@ -811,12 +922,13 @@ function openCase(c, quiet) { cur = c.id; save.at[save.track] = [step.id, c.id];
   drawExs(); deckA.c.id = c.id; document.querySelectorAll('.case').forEach(b => b.setAttribute('aria-current', b.dataset.c === c.id)); if (!quiet) toDeck(); }
 // 큐브와 버튼이 화면에 다 안 보이면 맨 위로 올린다. 앱 안에서는 페이지가 내용 길이만큼 긴 틀에 담겨 열리기도 해서, 틀 안의 좌표로는 보이는지 알 수 없다. 그래서 브라우저에게 실제로 보이는지 묻는다
 let again = 0; addEventListener('pointerdown', () => clearTimeout(again), true); addEventListener('wheel', () => clearTimeout(again), { passive: true });
-const shownNow = f => { const o = new IntersectionObserver(es => { o.disconnect(); f(es.map(e => e.intersectionRatio)); }, { rootMargin: `${-$('vid').offsetHeight}px 0px 0px 0px` }); for (const e of [deckA.cv, deckA.q('.ctl')]) o.observe(e); };
-const toDeck = to => { const go = behavior => (to || (!$('vid').hidden ? deckA.cv : $('exs').hidden ? $('deckA') : $('exs'))).scrollIntoView({ block: 'start', behavior });
+const shownNow = f => { const o = new IntersectionObserver(es => { o.disconnect(); f(es.map(e => e.intersectionRatio)); }, { rootMargin: `${-$('vid').offsetHeight}px 0px 0px 0px` }); for (const e of dk().seen()) o.observe(e); };
+const toDeck = to => { const go = behavior => (to || (!$('vid').hidden ? dk().seen()[0] : $('exs').hidden ? dk().root : $('exs'))).scrollIntoView({ block: 'start', behavior });
   shownNow(r => { if (r.every(x => x > .97)) return; go(CALM.matches ? 'auto' : 'smooth'); clearTimeout(again); again = setTimeout(() => shownNow(q => { if (!q[0]) go('auto'); }), 900); }); };
 // 위쪽 예제 줄: 단계 이름 바로 아래에서 번호를 눌러 고른다
-function drawExs(at) { const box = $('exs'), ex = step.ex || []; box.hidden = save.view !== 'learn' || !ex.length; box.innerHTML = ex.map((x, j) => `<b>${x.lv ? x.lv.replace('반', '') + ' 예제' : '영상 예제'}</b>${x.list.map((e, i) => `<button data-e="${j}-${i}" aria-current="${at === `${j}-${i}`}" aria-label="${x.lv ? x.lv.replace('반', '') + ' ' : ''}예제 ${i + 1}번">${i + 1}</button>`).join('')}`).join('') + [[-1, 'mv l', 'M12.5 4 6.5 10l6 6', '앞쪽 예제'], [1, 'mv', 'M7.5 4l6 6-6 6', '뒤쪽 예제']].map(([n, c, p, t]) => `<button class="${c}" data-mv="${n}" aria-label="${t} 보기"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg></button>`).join('');
-  document.querySelectorAll('#lesson [data-e]').forEach(b => b.setAttribute('aria-current', b.dataset.e === at)); const n = box.querySelector('[aria-current=true]'); if (n) box.scrollLeft = n.offsetLeft - box.offsetLeft - (box.clientWidth - n.offsetWidth) / 2; edges(); }
+const strip = h => { const box = $('exs'); box.innerHTML = h + [[-1, 'mv l', 'M12.5 4 6.5 10l6 6', '앞쪽'], [1, 'mv', 'M7.5 4l6 6-6 6', '뒤쪽']].map(([n, c, p, t]) => `<button class="${c}" data-mv="${n}" aria-label="${t} 보기"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg></button>`).join(''); const n = box.querySelector('[aria-current=true]'); if (n) box.scrollLeft = n.offsetLeft - box.offsetLeft - (box.clientWidth - n.offsetWidth) / 2; edges(); };
+function drawExs(at) { const box = $('exs'), ex = step.ex || []; box.hidden = save.view !== 'learn' || !ex.length; strip(ex.map((x, j) => `<b>${x.lv ? x.lv.replace('반', '') + ' 예제' : '영상 예제'}</b>${x.list.map((e, i) => `<button data-e="${j}-${i}" aria-current="${at === `${j}-${i}`}" aria-label="${x.lv ? x.lv.replace('반', '') + ' ' : ''}예제 ${i + 1}번">${i + 1}</button>`).join('')}`).join(''));
+  document.querySelectorAll('#lesson [data-e]').forEach(b => b.setAttribute('aria-current', b.dataset.e === at)); }
 const edges = () => { const x = $('exs'), [l, r] = x.querySelectorAll('.mv'); if (!l) return; l.classList.toggle('on', x.scrollLeft > 4); r.classList.toggle('on', x.scrollLeft < x.scrollWidth - x.clientWidth - 4); };
 $('exs').addEventListener('scroll', edges, { passive: true }); addEventListener('resize', edges);
 function quiz() { const d = save.depth = +$('depth').value; keep(); const p = Cross.puzzle(d); if (!p) return; drawExs(); deckA.load({ where: '크로스 문제', name: `${d}번 만에 십자가 만들기`, tip: '내 큐브를 똑같이 섞고, 바닥(흰색)에 십자가를 만들어 봐요. 막히면 답을 봐요.', s0: Cube.solved(), set: p.set, alg: p.alg, mask: 'cross', hidden: true, start: 'set', setName: '문제 섞기', algName: '답', setDone: '다 섞었어요. 이제 십자가를 만들어 봐요.', foot: () => '<button class="nx" data-quiz>다른 문제</button>' }); toDeck(); }
@@ -835,7 +947,7 @@ function example(id, short) { const [j, i] = id.split('-').map(Number), x = step
     foot: () => link([step.v[0], deckA.P ? deckA.P[deckA.k].t : t]) + (x.short ? `<button data-short="${id}" data-on="${short ? '' : 1}">${short ? '영상 풀이로' : `가장 짧은 풀이 (${Cross.depth(s)}번)`}</button>` : '') + (prev ? `<button class="nx" data-e="${prev}">이전 예제</button>` : '') + (next ? `<button class="nx" data-e="${next}">다음 예제</button>` : '') }); toDeck(); }
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.mv) $('exs').scrollBy({ left: d.mv * ($('exs').clientWidth - 90), behavior: CALM.matches ? 'auto' : 'smooth' }); else if (d.s) openStep(d.s); else if (d.c) openCase(cases(step).find(c => c.id === d.c)); else if ('quiz' in d) quiz(); else if (d.e) example(d.e); else if (d.short) { example(d.short, !!d.on); if (!d.on) deckA.mode('alg'); }
-  else if (d.alt) { save.alt[cur] = +d.alt; keep(); openCase(cases(step).find(c => c.id === cur), true); drawLesson(); } else if (d.view) go(d.view); else if (d.lv) $('lv-' + d.lv.replace(/ /g, '')).scrollIntoView({ block: 'start', behavior: CALM.matches ? 'auto' : 'smooth' }); else if (d.turn) symTurn(b); else if (d.hand) handPlay(b);
+  else if (d.alt) { save.alt[cur] = +d.alt; keep(); openCase(cases(step).find(c => c.id === cur), true); drawLesson(); } else if (d.view) go(d.view); else if (d.lv) $('lv-' + d.lv.replace(/ /g, '')).scrollIntoView({ block: 'start', behavior: CALM.matches ? 'auto' : 'smooth' }); else if (d.turn) { symTurn(b); if (b.closest('.fg')) fingTurn(b); } else if (d.tk) openTrick(d.tk);
   else if ('nx' in d || 'pv' in d) { const a = cases(step); openCase(a[a.findIndex(c => c.id === cur) + ('nx' in d ? 1 : -1)]); } else if ('ns' in d) { openStep(steps()[steps().indexOf(step) + 1].id); toDeck($('steps')); }
   else if ('learn' in d) { if (save.learn[cur]) delete save.learn[cur]; else save.learn[cur] = 1; keep(); deckA.foot(); drawSteps(); drawLesson(); } });
 
@@ -873,34 +985,44 @@ function symUse(k) { const a = [], has = t => t.includes(k) && Cube.parse(t).som
     for (const x of st.ex || []) if (x.list.some(e => e[3].some(p => has(p[0])))) put(`${st.name} 영상 예제`); }
   return !a.length ? '이 앱의 공식에는 안 나와요. 다른 데서 만나면 이 뜻이에요.' : a.length > 12 ? '여러 공식에 두루 나와요.' : `나오는 곳: ${a.slice(0, 4).join(', ')}${a.length > 4 ? ` 등 ${a.length}곳` : ''}`; }
 const still = (s, turn) => `<svg viewBox="0 0 ${SZ} ${SZ}" aria-hidden="true">${scene(s, 'all', HOME, SZ, turn).out.map(p => poly(p, SZ)).join('')}</svg>`;
-function handPlay(b) { const box = b.closest('.sym'), pic = box.querySelector('.pic'), say = box.querySelector('.say'), alg = Cube.parse(HANDS[b.dataset.hand][1]), id = (box.n = (box.n || 0) + 1); let s = Cube.solved(), i = 0, t0 = performance.now() + 200; pic.innerHTML = still(s);
-  const f = () => { if (box.n !== id || !box.offsetParent) return; const m = alg[i], now = performance.now(); if (!m) { say.textContent = '한 번 끝'; if (now - t0 > 1500) { pic.innerHTML = still(Cube.solved()); say.textContent = ''; return; } requestAnimationFrame(f); return; }
-    const t = (now - t0) / (Math.abs(m.a) === 2 ? 850 : 600); if (t >= 0) { if (say.textContent !== `${m.t}  ${word(m)}`) { say.textContent = `${m.t}  ${word(m)}`; Sound.tick(); } if (t >= 1.15) { s = Cube.turn(s, m); i++; t0 = now; } const x = Math.min(1, t); pic.innerHTML = t >= 1.15 ? still(s) : still(s, { ax: m.ax, ly: m.ly, ang: m.q * Math.PI / 2 * (x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2) }); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
 function drawSyms() { if ($('syms').innerHTML) return; $('syms').innerHTML = `<h2>전체 기호</h2><p class="note" style="margin-top:8px">큐브 공식에 쓰는 기호를 모두 모았어요. 색칠된 겹이 돌아가는 겹이에요. 아래 버튼을 누르면 그림이 움직여요.</p>` + SYMS.map(([name, note, a]) => `<h3>${name}</h3><p class="note">${note}</p><div class="syms">${Object.entries(a).map(([k, [w, sub]]) => `<div class="sym"><div class="pic">${symPic(one(k))}</div><div><h4><b>${k}</b>${w}</h4><p>${sub}</p><p class="say" aria-live="polite">${word(one(k))}</p><p>${symUse(k)}</p></div><div class="turns">${['', "'", '2'].map(x => `<button data-turn="${k + x}" aria-pressed="${!x}" aria-label="${word(one(k + x))} (${k + x})">${k + x}</button>`).join('')}</div></div>`).join('')}</div>`).join('') +
-    `<h3>자주 쓰는 손기술</h3><p class="note">여러 공식에 들어 있는 묶음이에요. 보지 않고 할 수 있으면 공식이 짧게 느껴져요. 같은 묶음을 6번 하면 처음 모양으로 돌아와요.</p><div class="syms">${HANDS.map(([n, a, t], i) => `<div class="sym hand"><div class="pic">${still(Cube.solved())}</div><div><h4>${n}</h4><p class="al">${a}</p><p>${t}</p><p class="say" aria-live="polite"></p></div><div class="turns"><button data-hand="${i}">움직여 보기</button></div></div>`).join('')}</div>
+    `<p style="margin-top:24px">어느 손가락으로 돌리는지는 핑거트릭 화면에 있어요.</p><div class="row"><button data-view="hand">핑거트릭 보기</button></div>
     <h3>글자 뒤에 붙는 표시</h3><dl class="marks">${MARKS.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`; }
-function symTurn(b) { const box = b.closest('.sym'), pic = box.querySelector('.pic'), m = one(b.dataset.turn), id = (box.n = (box.n || 0) + 1), T = Math.abs(m.a) === 2 ? 1100 : 750, t0 = performance.now() + 250; box.querySelectorAll('[data-turn]').forEach(x => x.setAttribute('aria-pressed', x === b)); box.querySelector('.say').textContent = word(m); pic.innerHTML = symPic(m); Sound.tick();
+function symTurn(b) { const box = b.closest('.sym'), pic = box.querySelector('.pic'), m = (b.closest('.fg') ? fmv : x => x)(one(b.dataset.turn)), id = (box.n = (box.n || 0) + 1), T = Math.abs(m.a) === 2 ? 1100 : 750, t0 = performance.now() + 250; box.querySelectorAll('[data-turn]').forEach(x => x.setAttribute('aria-pressed', x === b)); box.querySelector('.say').textContent = word(m); pic.innerHTML = symPic(m); Sound.tick();
   const f = () => { if (box.n !== id) return; const t = (performance.now() - t0) / T; if (t >= 1.5) { pic.innerHTML = symPic(m); return; } if (t > 0) { const x = Math.min(1, t); pic.innerHTML = symPic(m, Math.max(.001, x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2)); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
 
-/* 12) 화면 바꾸기와 시작 */
+/* 12) 핑거트릭 화면 */
+const bestOf = id => { const h = save.hand[`${save.track}.${id}`]; return h ? `가장 빠른 기록 ${fmt(h.best)}` : ''; }, bests = () => document.querySelectorAll('.trick').forEach(b => { b.querySelector('.bs').textContent = bestOf(b.dataset.tk); });
+function trickBar() { const id = deckC.K.id, one = deckC.K.one, cur = v => `aria-current="${v}"`; $('exs').hidden = false; strip(`<b>묶음</b>${tricks().map(t => `<button data-tk="${t.id}" ${cur(t.id === id)}>${t.s}</button>`).join('')}<b>한 동작</b>${letters().map(k => `<button data-tk="m:${k}" ${cur(k === one)}>${k}</button>`).join('')}`); document.querySelectorAll('.trick').forEach(b => b.setAttribute('aria-current', b.dataset.tk === id)); }
+function openTrick(id, quiet) { deckC.open(id); save.tk[save.track] = deckC.K.id; keep(); trickBar(); if (!quiet) toDeck(); }
+const fingBox = t => `${handPic(t)}<p>${fsay(t)}</p>`;
+function fingTurn(b) { const c = b.closest('.fg'), t = b.dataset.turn, g = c.querySelector('.go'); c.querySelector('.hs').innerHTML = fingBox(t); g.dataset.tk = 'm:' + t; g.textContent = `${t} 연습하기`; }
+function drawTricks() { const how = save.show[save.track], S1 = Object.assign({}, ...SYMS.map(x => x[2])); $('tricks').innerHTML = `<h2>핑거트릭</h2><p class="note" style="margin-top:8px">큐브를 고쳐 잡지 않고 손가락으로 톡톡 돌리는 연습이에요. 다 맞춘 큐브로 시작해서 적힌 횟수만큼 되풀이하면 처음 모양으로 돌아와요. 돌아오지 않으면 중간에 한 번 틀린 거예요.</p>
+    <h3>묶음</h3><div class="cases tks">${tricks().map(t => `<button class="case trick" data-tk="${t.id}"><b>${esc(t.name)}</b><span>${how === 'sym' ? esc(t.alg) : `<span class="ics">${Cube.parse(t.alg).map(icon).join('')}</span>`}</span><small>${t.n}번이면 처음 모양</small><small class="bs">${bestOf(t.id)}</small></button>`).join('')}</div>
+    <h3>잡는 법(홈그립)</h3><div class="box grip"><div class="gp">${gripPic()}${handPic(null, true)}</div><ul><li>엄지 둘은 앞면 아래쪽에 대요.</li><li>검지 둘은 윗면 뒤쪽 모서리에 걸쳐요. 바로 당길 수 있는 자리예요.</li><li>나머지 손가락은 옆과 뒤를 가볍게 받쳐요.</li><li>꽉 쥐지 말고, 한 동작이 끝날 때마다 이 모양으로 돌아와요.</li></ul></div>
+    ${FSET[save.track].map(([name, a]) => `<h3>한 동작: ${name}</h3><div class="syms">${[...a].map(k => `<div class="sym fg"><div class="pic">${symPic(one(k))}</div><div><h4><b>${k}</b>${S1[k][0]}</h4><p class="say" aria-live="polite">${word(one(k))}</p>${FMEMO[k] ? `<p>${FMEMO[k]}</p>` : ''}</div><div class="hands hs">${fingBox(k)}</div><div class="turns">${forms(k).map(t => `<button data-turn="${t}" aria-pressed="${t === k}" aria-label="${word(one(t))} (${t})">${t}</button>`).join('')}<button class="go" data-tk="m:${k}">${k} 연습하기</button></div></div>`).join('')}</div>`).join('')}
+    <div class="box"><h3>강의에서 손 구경하기</h3><p class="note">iamzoone이 PLL 공식을 손가락으로 돌리는 모습이에요. 1분 30초쯤 돼요.</p><div class="foot">${link([PF, 0])}</div></div>
+    <p class="src">손가락은 iamzoone 강의에 나온 손을 보고 적었어요. '널리 쓰는 방법'이라고 적힌 동작은 강의에서 손이 가려졌거나 나오지 않아서 일반적인 방법으로 적은 거예요. 손에 더 편한 손가락이 있으면 그걸로 해도 괜찮아요.</p>`; }
+
+/* 13) 화면 바꾸기와 시작 */
 function stopTimer() { if (!T) return; clearInterval(tick); T = null; $('pad').classList.remove('run'); $('clock').textContent = '0.00'; $('padmsg').textContent = '누르면 시작'; laps([]); }
 function show() { document.body.className = save.track; tint(); for (const [id, v] of [['track', save.track], ['view', save.view]]) $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === v));
-  const L = save.view === 'learn', G = save.view === 'sym', V = !L && !G; deckA.stop(); deckB.stop(); for (const [id, on] of [['steps', L], ['exs', L && !!(step && step.ex)], ['deckA', L], ['lesson', L], ['deckB', V], ['solve', V], ['syms', G]]) $(id).hidden = !on;
-  if (G) drawSyms(); else if (L) openStep(...(save.at[save.track] || [steps()[0].id])); else { newScramble(); drawSolve(); } }
+  const L = save.view === 'learn', G = save.view === 'sym', H = save.view === 'hand', V = !L && !G && !H; deckA.stop(); deckB.stop(); deckC.stop(); for (const [id, on] of [['steps', L], ['exs', L && !!(step && step.ex)], ['deckA', L], ['lesson', L], ['deckB', V], ['solve', V], ['syms', G], ['deckC', H], ['tricks', H]]) $(id).hidden = !on;
+  if (G) drawSyms(); else if (H) { drawTricks(); openTrick(save.tk[save.track], true); } else if (L) openStep(...(save.at[save.track] || [steps()[0].id])); else { newScramble(); drawSolve(); } }
 for (const id of ['track', 'view']) $(id).addEventListener('click', e => { const k = e.target.dataset.k; if (!k || (save[id] === k && !(id === 'track' && save.view === 'sym'))) return; stopTimer(); closeVideo(); save[id] = k; if (id === 'track' && save.view === 'sym') save.view = 'learn'; keep(); show(); });
 function go(v) { stopTimer(); closeVideo(); save.view = v; keep(); show(); document.querySelector('header').scrollIntoView({ block: 'start', behavior: 'instant' }); }
-addEventListener('keydown', e => { if (/SELECT|INPUT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || save.view === 'sym') return; const d = save.view === 'learn' ? deckA : deckB; if (e.key === 'ArrowRight' && !d.q('[data-a=fwd]').disabled) { e.preventDefault(); d.fwd(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); d.back(); } else if (e.key === ' ' && save.view === 'solve' && !e.repeat) { e.preventDefault(); if (e.target.id !== 'pad') pad(); } });
+addEventListener('keydown', e => { if (/SELECT|INPUT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || save.view === 'sym') return; const d = save.view === 'learn' ? deckA : save.view === 'hand' ? deckC : deckB; if (d === deckC && save.dm !== 'follow') { if (e.key === ' ' && !e.repeat && !e.target.closest('button,a')) { e.preventDefault(); save.dm === 'time' ? deckC.pad() : deckC.beat(); } return; } if (e.key === 'ArrowRight' && !d.q('[data-a=fwd]').disabled) { e.preventDefault(); d.fwd(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); d.back(); } else if (e.key === ' ' && save.view === 'solve' && !e.repeat) { e.preventDefault(); if (e.target.id !== 'pad') pad(); } });
 addEventListener('keyup', e => { if (e.key === ' ' && save.view === 'solve') e.preventDefault(); });
 
-/* 11) 설치해서 쓰는 앱. 다른 페이지의 틀 안이나 파일로 열었을 때는 켜지 않는다(영상은 유튜브 링크로 열림) */
+/* 14) 설치해서 쓰는 앱. 다른 페이지의 틀 안이나 파일로 열었을 때는 켜지 않는다(영상은 유튜브 링크로 열림) */
 const APP = (() => { try { return self.top === self && /^http/.test(location.protocol); } catch { return false; } })(), UA = navigator.userAgent;
 const alone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const tint = () => { document.querySelector('meta[name=theme-color]').content = !$('vid').hidden || !$('inst').hidden ? '#14161b' : save.track === 'b' ? '#ffd21f' : '#0b47b8'; };
 // 영상 창
 const fitVideo = () => { document.documentElement.style.scrollPaddingTop = $('vid').offsetHeight + 'px'; };
-function openVideo(url) { const u = new URL(url), v = u.searchParams.get('v'), t = parseInt(u.searchParams.get('t')) || 0, box = $('vid'); deckA.stop();
+function openVideo(url) { const u = new URL(url), v = u.searchParams.get('v'), t = parseInt(u.searchParams.get('t')) || 0, box = $('vid'); dk().stop();
   box.querySelector('.fr').innerHTML = navigator.onLine === false ? '<p>인터넷에 연결되면 영상을 볼 수 있어요.</p>' : `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?autoplay=1&playsinline=1&rel=0&start=${t}" title="강의 영상" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-  box.querySelector('b').textContent = `강의 영상${t ? ` ${clock(t)}부터` : ''}`; box.querySelector('a').href = url; box.hidden = false; fitVideo(); tint(); toDeck(deckA.cv); }
+  box.querySelector('b').textContent = `강의 영상${t ? ` ${clock(t)}부터` : ''}`; box.querySelector('a').href = url; box.hidden = false; fitVideo(); tint(); toDeck(dk().seen()[0]); }
 function closeVideo() { const box = $('vid'); if (box.hidden) return; box.querySelector('.fr').innerHTML = ''; box.hidden = true; fitVideo(); tint(); }
 if (APP) document.addEventListener('click', e => { const a = e.target.closest('a[href^="https://www.youtube.com/watch"]'); if (!a || e.ctrlKey || e.metaKey) return; if (a.closest('#vid')) { closeVideo(); return; } e.preventDefault(); openVideo(a.href); });
 $('vid').querySelector('[data-vx]').addEventListener('click', closeVideo); addEventListener('resize', fitVideo);
@@ -911,7 +1033,8 @@ function drawInst() { const on = APP && !alone() && !save.noInst && (ask || IOS 
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; drawInst(); }); addEventListener('appinstalled', () => { ask = null; inst.hidden = true; tint(); });
 inst.addEventListener('click', async e => { if (e.target.closest('[data-instx]')) { save.noInst = 1; keep(); drawInst(); } else if (e.target.closest('[data-inst]') && ask) { const a = ask; ask = null; a.prompt(); if ((await a.userChoice).outcome === 'accepted') { inst.hidden = true; tint(); } else drawInst(); } });
 // 새 버전: 앱을 다시 꺼냈을 때 버전이 다르면 새로 연다. 시간을 재거나 영상을 보는 중에는 기다린다
-let away = 0; async function fresh() { if (T || !$('vid').hidden) return; try { const r = await fetch('version.json', { cache: 'no-store' }); if (r.ok && (await r.json()).v !== VER && !T && $('vid').hidden) location.reload(); } catch { /* 인터넷 없음 */ } }
+let away = 0; async function fresh() { if (T || deckC.busy || !$('vid').hidden) return; try { const r = await fetch('version.json', { cache: 'no-store' }); if (r.ok && (await r.json()).v !== VER && !T && !deckC.busy && $('vid').hidden) location.reload(); } catch { /* 인터넷 없음 */ } }
+document.addEventListener('visibilitychange', () => { if (document.hidden && deckC.bt) { deckC.stop(); deckC.sync(); } });
 if (APP && VER !== 'dev') document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 60000) fresh(); });
 if (APP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* 오프라인 저장이 막힌 브라우저 */ });
 drawInst();
