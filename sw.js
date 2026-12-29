@@ -1,8 +1,8 @@
 /* 착착큐브 — 인터넷 없이도 열리게 저장해 두고, 고치면 자동으로 새 버전을 받는다.
    화면(HTML)은 인터넷 우선이라 index.html만 고쳤을 때는 아래 버전을 안 올려도 된다.
    아이콘·manifest·이 파일의 목록을 바꿨을 때만 CACHE의 숫자를 올린다. */
-const CACHE = 'cube-trainer-v2';
-const ASSETS = ['./index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = 'cube-trainer-v3';
+const ASSETS = ['./index.html', './manifest.json', './icon2-180.png', './icon2-192.png', './icon2-512.png', './icon2-maskable-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 // 같은 주소(github.io)를 쓰는 다른 앱의 저장분은 건드리지 않는다
