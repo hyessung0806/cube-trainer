@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>착착큐브</title>
-<meta name="app-version" content="2026-12-30 18:30">
+<meta name="app-version" content="2026-12-30 19:16">
 <link rel="manifest" href="manifest.json?v=4"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-180.png">
 <meta name="theme-color" content="#ffd21f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="착착큐브">
 <meta name="claude:search" content="착착큐브, 3×3 큐브를 단계별로 배우는 한국어 학습 앱. 초보 7단계와 CFOP(크로스·F2L·OLL·PLL) 두 갈래가 있고, 3D 큐브가 화살표와 함께 한 동작씩 움직인다. 실물 큐브로 같은 모양 만들기, 크로스 문제 내기, 섞기와 타이머 기록이 있다. 노란색과 파란색 바탕의 루빅스 큐브 연습 앱.">
@@ -646,6 +646,8 @@ const FING = {
   y: { h: 'LR', t: '두 손으로 큐브를 통째로 왼쪽으로' }, "y'": { h: 'LR', t: '두 손으로 큐브를 통째로 오른쪽으로' }, y2: { h: 'LR', x2: 1, t: '두 손으로 큐브를 통째로 반 바퀴' } };
 // 공식에 따라 손을 바꿔 쓰는 동작(묶음의 by). 강의에서는 U를 당기는 손과 가운데 겹을 돌리는 손이 서로 반대다: H·Z·Ub는 U가 왼손, Ua는 M이 왼손
 const FALT = { "U2'": { h: 'L', f: [1], x2: 1, t: '왼손 검지로 두 번 당겨요', v: 1 }, M2L: { h: 'L', f: [3, 2], t: '왼손 약지, 중지로 연달아 당겨 내려요', v: 1 }, "M'L": { h: 'L', f: [3], t: '왼손 약지로 뒤쪽을 당겨 내려요' } }, fing = k => FING[k] || FALT[k];
+// 박자: 손가락으로 두 번 튕기는 동작(U2·D2·F2·B2·M2 등)은 두 박, 손목으로 한 번에 도는 R2·L2는 한 박
+const beats = m => { const f = fing(m.fg || m.t); return f.f && (f.x2 || f.f.length > 1) ? 2 : 1; };
 const FMEMO = { B: '뒷면이 위로 오게 기울이면 U와 똑같아져요.', M: '뒤쪽을 아래로 당기면 앞에서는 위로 올라와요. 엄지는 앞면에서 떼지 않아요.' };
 // 어느 화면에 어떤 기호를 보여 줄지. 이 앱의 공식에 나오는 것만 둔다
 const FSET = { b: [['한 겹', 'RLUDFB'], ['돌려 잡기', 'y']], c: [['한 겹', 'RLUDFB'], ['가운데 겹', 'MS'], ['두 겹', 'rlfud'], ['돌려 잡기', 'xy']] };
@@ -821,8 +823,8 @@ class Deck {
   // 위에서 본 그림 자리: 큐브 왼쪽 [너비, 0]이나 큐브 위쪽 [0, 높이] 가운데 큐브가 더 커지는 쪽
   spot(w, h) { if (!this.c.pic) return [0, 0]; const a = Math.max(80, Math.min(w * .23, 124)), b = Math.min(w * .34, 124), up = Math.min(w / 5.75, (h - b) / 6.35) > Math.min((w - a) / 5.75, h / 6.35) * 1.04; this.q('.pc').style.width = (up ? b : a) + 'px'; return up ? [0, b] : [a, 0]; }
   draw() { this.q('[data-a=home]').style.visibility = this.view.yaw === this.cam.yaw && this.view.pitch === this.cam.pitch ? 'hidden' : ''; const cv = this.cv, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const r = Math.min(window.devicePixelRatio || 1, 2.5), g = this.g; if (cv.width !== Math.round(w * r)) cv.width = Math.round(w * r); if (cv.height !== Math.round(h * r)) cv.height = Math.round(h * r);
-    let s = this.st[this.i], turn = null; if (this.an) { const a = this.an, t = Math.min(1, (performance.now() - a.t) / a.ms), e = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; s = this.st[a.base]; turn = { ax: a.m.ax, ly: a.m.ly, ang: a.m.q * Math.PI / 2 * (a.d > 0 ? e : 1 - e) }; }
-    g.setTransform(r, 0, 0, r, w * r / 2, h * r / 2); g.clearRect(-w / 2, -h / 2, w, h); g.lineJoin = g.lineCap = 'round'; const P = !!this.P, z = P ? Math.max(92, Math.min(w * .28, 160)) : 0, [L, T] = this.spot(w, h), room = w - z * .98 - L, k = Math.min(room / 5.75, (h - T) / 6.35), m = turn || this.bare === 1 || (this.hidden && this.m === 'alg') ? null : this.mv[this.i], { out, guide } = scene(s, this.mask, this.view, k * 5.7, turn, this.hot, m), path = p => { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); };
+    let s = this.mid ? this.mid.s : this.st[this.i], turn = null; if (this.an) { const a = this.an, t = Math.min(1, (performance.now() - a.t) / a.ms), e = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; s = a.s || this.st[a.base]; turn = { ax: a.m.ax, ly: a.m.ly, ang: a.m.q * Math.PI / 2 * (a.d > 0 ? e : 1 - e) }; }
+    g.setTransform(r, 0, 0, r, w * r / 2, h * r / 2); g.clearRect(-w / 2, -h / 2, w, h); g.lineJoin = g.lineCap = 'round'; const P = !!this.P, z = P ? Math.max(92, Math.min(w * .28, 160)) : 0, [L, T] = this.spot(w, h), room = w - z * .98 - L, k = Math.min(room / 5.75, (h - T) / 6.35), m = turn || this.bare === 1 || (this.hidden && this.m === 'alg') ? null : this.mid ? this.mid.m : this.mv[this.i], { out, guide } = scene(s, this.mask, this.view, k * 5.7, turn, this.hot, m), path = p => { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); };
     // 예제 큐브는 영상처럼 모든 색을 칠한다. 맞출 조각은 가운데 점으로 알려 주고 밝기도 천천히 바꾼다(움직임 줄이기를 켠 기기에서는 점만)
     const on = (1 - Math.cos(performance.now() / 2000 * Math.PI * 2)) / 2;
     const paint = a => { for (const p of a) { path(p.pts); g.closePath(); g.fillStyle = g.strokeStyle = p.fill; g.fill(); if (p.w) { g.lineWidth = p.w; g.stroke(); } if (!p.on) continue;
@@ -878,7 +880,7 @@ class Drill extends Deck {
     this.q('.ctl').classList.add('fo'); this.q('[data-o=speed]').parentNode.classList.add('spd'); this.q('h2').after(el('reps', 'p', '')); this.q('.tip').after(el('seg dm', 'div', '<button data-dm="follow">따라 하기</button><button data-dm="beat">박자 맞추기</button><button data-dm="time">시간 재기</button>')); this.q('.dm').setAttribute('role', 'group');
     this.q('.views').after(el('tpad', 'button', '<b>0.00</b><span></span>')); { const h = el('hands', 'div', '<div class="hp"></div><div class="ht"><p class="fs"></p></div>'); this.q('.chips').after(h); h.querySelector('.ht').prepend(this.q('.next')); } this.q('.ctl').after(el('ctl bt', 'div', '<button data-b="-1" aria-label="느리게">−</button><div class="bpm"></div><button data-b="1" aria-label="빠르게">＋</button><button data-b="go" class="go">시작</button>'), el('res', 'div', ''));
     this.q('.opts').append(el('lp', 'label', '<input type="checkbox" data-loop> 끝나면 이어서 계속'));
-    this.bt = null; this.t0 = 0; this.ms = 0; this.pace = 0;
+    this.bt = null; this.t0 = 0; this.ms = 0; this.pace = 0; this.mid = null;
     root.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.dm) this.set(d.dm); else if (d.b === 'go') this.beat(); else if (d.b) this.tune(+d.b); else if (d.res) this.answer(+d.res); });
     root.addEventListener('change', e => { if ('loop' in e.target.dataset) { save.loop = e.target.checked; keep(); } });
     const p = this.q('.tpad'); p.addEventListener('pointerdown', e => { e.preventDefault(); this.pad(); }); p.addEventListener('click', e => { if (e.detail === 0) this.pad(); }); }
@@ -891,20 +893,23 @@ class Drill extends Deck {
   set(m) { this.stop(); save.dm = m; keep(); this.root.dataset.dm = m; this.ms = 0; this.q('.dm').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dm === m)); this.q('[data-loop]').checked = save.loop; this.q('.tpad b').textContent = '0.00'; this.jump(0); this.tempo(); this.result(); }
   win() { const from = this.r * this.len; return { from, to: from + this.len }; }
   jump(k) { if (this.t0) return; super.jump(k); }
-  stop() { super.stop(); if (this.bt) { clearTimeout(this.bt.id); this.bt = null; this.pace = 0; this.tempo(); } if (this.t0) { this.t0 = 0; clearInterval(this.tk); this.face(); } }
-  sync() { const r = Math.min(this.K.n - 1, this.i / this.len | 0); if (r !== this.r) { this.r = r; this.chips(); return; } super.sync(); this.hint(this.i); }
+  stop() { super.stop(); this.mid = null; if (this.bt) { clearTimeout(this.bt.id); this.bt = null; this.pace = 0; this.tempo(); } if (this.t0) { this.t0 = 0; clearInterval(this.tk); this.face(); } }
+  sync() { const r = Math.min(this.K.n - 1, this.i / this.len | 0); if (r !== this.r) { this.r = r; this.chips(); return; } super.sync(); const m = this.mv[this.i], x = this.q('.next');
+    // 말로 볼 때는 이름에 이미 '두 번'이 있어 짧게 쓴다(글이 한 줄 늘면 버튼이 밀린다)
+    if (m && save.dm === 'beat' && beats(m) === 2) x.textContent = save.show[save.track] === 'sym' ? x.textContent + (this.mid ? ' · 한 번 더' : ' · 두 박자') : this.mid ? x.textContent.replace(/ .*/, '  한 번 더') : x.textContent; this.hint(this.i); }
   mark(to) { super.mark(to); this.hint(Math.min(this.i, to)); }
   // 지금 할 동작의 손가락과 몇 번째인지
   hint(i) { const m = this.mv[i], n = this.K.n, end = !m, f = m && (m.fg || m.t); this.q('.hp').innerHTML = handPic(f); this.q('.fs').textContent = m ? fing(f).t : '처음 모양으로 돌아왔어요.';
     this.q('.reps').innerHTML = save.dm === 'time' ? `<b>${n}번</b> 되풀이하면 처음 모양이에요` : `<b>${end ? n : this.r + 1}번째</b> / ${n}번 <span aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${end || k < this.r ? 'd' : k === this.r ? 'n' : ''}"></i>`).join('')}</span>`; }
-  // 박자 맞추기: 네 박을 세고 한 박에 한 동작. 시각은 처음부터 쌓아 재므로 밀리지 않는다
+  // 박자 맞추기: 네 박을 세고 한 박에 한 번 움직인다(두 번 튕기는 동작은 두 박, flick이 반씩 돌린다). 시각은 처음부터 쌓아 재므로 밀리지 않는다
   get bpm() { return save.bpm[this.key] || (save.track === 'b' ? 50 : 70); }
   tune(d) { save.bpm[this.key] = Math.max(30, Math.min(360, this.bpm + d * 10)); keep(); this.tempo(); }
   tempo() { this.q('.bpm').innerHTML = `<b>${this.bpm}</b>1분에 몇 박`; this.q('[data-b="-1"]').disabled = this.bpm <= 30; this.q('[data-b="1"]').disabled = this.bpm >= 360; this.q('[data-b=go]').textContent = this.bt ? '멈춤' : '시작'; }
   beat() { if (this.bt) { this.stop(); this.sync(); return; } this.jump(0); Sound.wake(); /* 아이폰은 누른 순간에만 소리를 켤 수 있다 */ this.bt = { k: 0, t: performance.now() + 60, id: 0 }; this.tempo(); this.bt.id = setTimeout(() => this.pulseBeat(), 60); }
+  flick() { const m = this.mv[this.i], h = this.mid, q = Cube.mk(m.m, Math.sign(m.a)); this.an = { m: q, d: 1, to: this.i + (h ? 1 : 0), base: this.i, s: h && h.s, t: performance.now(), ms: this.pace }; this.mid = h ? null : { s: Cube.turn(this.st[this.i], q), m: q }; this.mark(this.i); this.frame(); }
   pulseBeat() { const b = this.bt; if (!b) return; const gap = 60000 / this.bpm; if (this.an) { this.i = this.an.to; this.an = null; this.sync(); }
     if (b.k < 4) { this.q('.next').textContent = `준비 ${4 - b.k}`; Sound.beat(!b.k); }
-    else { if (this.i >= this.mv.length) { if (!save.loop) { this.stop(); this.sync(); this.q('.fs').textContent = '큐브가 맞춰졌으면 ＋를 눌러 조금 빠르게 해 봐요.'; return; } this.i = 0; this.sync(); } Sound.beat(!(this.i % this.len)); this.pace = Math.min(gap * .75, 420); this.go(1); }
+    else { if (this.i >= this.mv.length) { if (!save.loop) { this.stop(); this.sync(); this.q('.fs').textContent = '큐브가 맞춰졌으면 ＋를 눌러 조금 빠르게 해 봐요.'; return; } this.i = 0; this.sync(); } Sound.beat(!this.mid && !(this.i % this.len)); this.pace = Math.min(gap * .75, 420); if (beats(this.mv[this.i]) === 2) this.flick(); else this.go(1); }
     b.k++; b.t = Math.max(b.t + gap, performance.now() - gap); b.id = setTimeout(() => this.pulseBeat(), Math.max(0, b.t - performance.now())); }
   // 시간 재기: 앱은 실물 큐브를 볼 수 없으니, 맞게 했는지는 스스로 확인한다
   face() { const p = this.q('.tpad'); p.classList.toggle('run', !!this.t0); p.querySelector('b').textContent = fmt(this.t0 ? performance.now() - this.t0 : this.ms); p.querySelector('span').textContent = this.t0 ? `${this.K.n}번 다 돌리면 누르기` : '누르면 시작'; }
